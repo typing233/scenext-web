@@ -1,0 +1,80 @@
+<div class="content">
+    <div class="profile-section">
+        <h1 class="page-title">个人中心</h1>
+        <div class="profile-user-info">
+            <p id="user-phone">加载中...</p>
+        </div>
+        <div class="profile-stats">
+            <div class="stat-card points-record">
+                <div class="stat-value" id="user-points">--</div>
+                <div class="stat-label">当前积分</div>
+                <div class="stat-action">
+                    <span>查看记录</span>
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arrow-icon">
+                        <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-card points-recharge">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1.93.82 1.62 2.02 1.62 1.19 0 1.74-.68 1.74-1.32 0-.66-.56-1.1-1.85-1.39-2.28-.48-3.66-1.34-3.66-3.08 0-1.49 1.12-2.7 2.99-3.05V5.5h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-.86-.59-1.54-1.77-1.54-.99 0-1.7.53-1.7 1.27 0 .62.49 1.06 1.84 1.34 2.31.49 3.68 1.39 3.68 3.15 0 1.65-1.14 2.8-2.94 3.03z"></path>
+                    </svg>
+                </div>
+                <div class="stat-action">充值积分</div>
+            </div>
+        </div>
+        
+        <div class="profile-settings">
+            <h3 class="settings-title">设置</h3>
+            <div class="settings-row">
+                <div class="settings-label">视频清晰度</div>
+                <div class="quality-selector">
+                    <div class="quality-option" data-quality="h">高清</div>
+                    <div class="quality-option active" data-quality="m">标准</div>
+                    <div class="quality-option" data-quality="l">流畅</div>
+                </div>
+            </div>
+            <div class="settings-row">
+                <div class="settings-label">手机号管理</div>
+                <button class="change-phone-btn" id="change-phone-btn">换绑手机号</button>
+            </div>
+            <div class="settings-row">
+                <div class="settings-label">登入管理</div>
+                <button id="logout-btn">退出登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 手机号更换模态框 -->
+    <div class="phone-change-modal" id="phone-change-modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>更换手机号</h3>
+                <button class="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>新手机号</label>
+                    <div class="input-with-prefix">
+                        <div class="input-prefix">+86</div>
+                        <input type="tel" class="form-input" id="new-phone-input" placeholder="请输入新手机号" pattern="[0-9]{11}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>验证码</label>
+                    <div class="verification-code-container">
+                        <input type="text" class="form-input" id="phone-verification-code" placeholder="验证码" maxlength="6" required>
+                        <button type="button" class="verification-code-btn" id="phone-send-code-btn">获取验证码</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn">取消</button>
+                <button class="confirm-btn" id="change-phone-confirm">确认更换</button>
+            </div>
+        </div>
+    </div>
+</div>
+

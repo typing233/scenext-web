@@ -1,0 +1,37 @@
+<div class="content">
+    <div class="auth-section">
+        <h1 class="page-title">欢迎使用</h1>
+        <p class="page-subtitle">使用手机号快速登录/注册</p>
+        
+        <form class="auth-form" id="auth-form">
+            <!-- 移除了选项切换区域 -->
+            
+            <!-- 手机号输入区域 -->
+            <div class="form-group" id="phone-input-group">
+                <div class="input-with-prefix">
+                    <div class="input-prefix">+86</div>
+                    <input type="tel" class="form-input" id="phone-input" placeholder="请输入手机号" pattern="[0-9]{11}" required>
+                </div>
+            </div>
+            
+            <!-- 验证码输入区域 -->
+            <div class="form-group">
+                <div class="verification-code-container">
+                    <input type="text" class="form-input" id="verification-code" placeholder="验证码" maxlength="6" required>
+                    <button type="button" class="verification-code-btn" id="send-code-btn">获取验证码</button>
+                </div>
+            </div>
+            
+            <div class="form-group agreement-group">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="agreement-checkbox">
+                    <span class="checkmark"></span>
+                    <span class="agreement-text">我已阅读并同意<a href="#" class="agreement-link">服务条款</a>和<a href="#" class="agreement-link">隐私政策</a></span>
+                </label>
+            </div>
+            
+            <button type="button" class="auth-btn" id="auth-submit-btn">登录/注册</button>
+        </form>
+    </div>
+</div>
+

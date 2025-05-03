@@ -1,0 +1,51 @@
+<div class="content">
+    <div class="scores-section">
+        <button class="back-btn" id="back-to-profile-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+            </svg>
+            返回个人中心
+        </button>
+        
+        <h1 class="page-title">积分记录</h1>
+        
+        <div class="scores-summary">
+            <div class="summary-card">
+                <div class="summary-title">当前积分</div>
+                <div class="summary-value" id="current-points">--</div>
+            </div>
+        </div>
+        
+        <div class="scores-filter">
+            <button class="filter-btn active" data-filter="all">全部</button>
+            <button class="filter-btn" data-filter="income">收入</button>
+            <button class="filter-btn" data-filter="expense">支出</button>
+        </div>
+        
+        <div class="scores-table-container">
+            <table class="scores-table">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>类型</th>
+                        <th>变动</th>
+                        <th>余额</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody id="scores-table-body">
+                    <tr class="scores-loading">
+                        <td colspan="5">
+                            <div class="loader"></div>
+                            <p>加载中...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="scores-pagination" id="scores-pagination">
+            <!-- 分页控件将在这里动态生成 -->
+        </div>
+    </div>
+</div>

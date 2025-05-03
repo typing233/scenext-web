@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>帧合智创 | 智能视频生成平台</title>
+    <!-- Favicon设置 -->
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <!-- 支持Apple设备 -->
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
+    <!-- 支持现代浏览器 -->
+    <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="images/icons/favicon-16x16.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="msapplication-TileColor" content="#4285f4">
+    <meta name="theme-color" content="#4285f4">
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/particles.css">
+    <link rel="stylesheet" href="css/dialog.css">
+    <link rel="stylesheet" href="css/storyboard.css">
+    <link rel="stylesheet" href="css/progress.css">
+    <link rel="stylesheet" href="css/list.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/create.css">
+    <link rel="stylesheet" href="css/detail.css">
+    <link rel="stylesheet" href="css/recharge.css">
+    <link rel="stylesheet" href="css/scores.css">
+    <link rel="stylesheet" href="css/profile.css">
+    
+    <!-- 特定页面的CSS将通过JavaScript动态加载 -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- 背景效果 -->
+    <div class="particles-container"></div>
+    
+    <!-- 导航遮罩层 - 用于移动端点击关闭侧边栏 -->
+    <div class="nav-backdrop"></div>
+    
+    <!-- 汉堡菜单按钮 - 在移动设备上显示 -->
+    <button class="nav-toggle" aria-label="切换导航菜单">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+    </button>
+    
+    <!-- 左侧导航菜单 -->
+    <nav class="side-nav">
+        <div class="nav-logo">
+            <img src="images/icons/logo.svg" alt="帧合智创logo" class="nav-logo-svg">
+        </div>
+        <div class="nav-items">
+            <div class="nav-item active" data-page="create">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                <span class="nav-item-label">创建</span>
+                <div class="tooltip">创建新视频</div>
+            </div>
+            <div class="nav-item" data-page="list">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 14h4v-4H4v4zm0 5h4v-4H4v4zM4 9h4V5H4v4zm5 5h12v-4H9v4zm0 5h12v-4H9v4zM9 5v4h12V5H9z"/>
+                </svg>
+                <span class="nav-item-label">我的视频</span>
+                <div class="tooltip">查看所有视频</div>
+            </div>
+        </div>
+        <div class="nav-footer">
+            <div class="nav-item theme-toggle">
+                <!-- 深色模式图标 -->
+                <svg class="theme-icon dark" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>
+                </svg>
+                <!-- 浅色模式图标 -->
+                <svg class="theme-icon light" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+                </svg>
+                <span class="nav-item-label">切换主题</span>
+                <div class="tooltip">切换深色/浅色模式</div>
+            </div>
+            <div class="nav-item" data-page="auth" id="auth-nav-item">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+                <span class="nav-item-label">登录/注册</span>
+                <div class="tooltip">账户管理</div>
+            </div>
+            
+            <!-- ICP备案信息 -->
+            <div class="icp-beian">
+                <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">湘ICP备2025112471号-2</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 主内容区域 -->
+    <div class="main-container">
+        <!-- 内容将通过JavaScript动态加载 -->
+        <div id="content-container"></div>
+    </div>
+    
+    <!-- 基础库 -->
+    <script src="js/supabase.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/dialog.js"></script>
+    <script src="js/theme.js"></script>
+    
+    <!-- 核心模块 -->
+    <script src="js/auth.js"></script>
+    <script src="js/userSettings.js"></script>
+    <script src="js/app.js"></script>
+    
+    <!-- 功能模块 -->
+    <script src="js/createPage.js"></script>
+    <script src="js/videoList.js"></script>
+    <script src="js/videoDetail.js"></script>
+    <script src="js/progressTracker.js"></script>
+    <script src="js/profileManager.js"></script>
+    <script src="js/storyboard.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/rechargeManager.js"></script>
+    <script src="js/scoresManager.js"></script>
+    <script src="js/errorDetail.js"></script>
+    
+    <!-- 应用入口 -->
+    <script src="js/main.js"></script>
+</body>
+</html>

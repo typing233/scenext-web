@@ -1,0 +1,52 @@
+<div class="content">
+    <div class="progress-section">
+        <button class="back-btn" id="back-to-list-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+            </svg>
+            返回列表
+        </button>
+        
+        <!-- 进度概况区域 - 更紧凑的设计 -->
+        <div class="progress-overview">
+            <div class="progress-header">
+                <h2 class="progress-title">视频生成中</h2>
+                <div class="progress-status">
+                    <span class="progress-percentage">0%</span>
+                    <div class="progress-badge generating">
+                        <div class="generating-animation">
+                            <div></div><div></div><div></div>
+                        </div>
+                        <span>正在生成</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-time-estimate">预计剩余时间: <span id="time-estimate">计算中...</span></div>
+            </div>
+        </div>
+        
+        <!-- 分镜预览区域 - 网格卡片布局 -->
+        <div class="frames-preview-container">
+            <div class="section-header">
+                <h3 class="section-title">分镜画面预览</h3>
+                <p class="section-subtitle">您可以退出此页面，生成将在后台继续</p>
+            </div>
+            
+            <!-- 分镜卡片网格 -->
+            <div class="frames-grid" id="frame-progress-list">
+                <!-- 分镜卡片将在这里动态生成 -->
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z"/>
+                    </svg>
+                    <p>正在优化画面描述...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
