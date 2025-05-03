@@ -28,5 +28,5 @@ jobs:
       - name: Configure ossutil
         run: ./ossutil64 config -e oss-cn-hangzhou.aliyuncs.com -i ${{ secrets.OSS_ACCESS_KEY_ID }} -k ${{ secrets.OSS_ACCESS_KEY_SECRET }}
         
-      - name: Upload to OSS
-        run: ./ossutil64 cp deploy_files/ oss://scenext-web/ -r -f
+      - name: Sync to OSS (including deletions)
+        run: ./ossutil64 sync deploy_files/ oss://scenext-web/ --delete -f
