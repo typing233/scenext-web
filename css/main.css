@@ -479,6 +479,113 @@ body {
     text-align: center;
 }
 
+/* 404错误页面样式 */
+.error-404-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+    padding: 20px;
+    text-align: center;
+}
+
+.error-404-content {
+    background: var(--card-bg, rgba(30, 30, 30, 0.7));
+    border-radius: 16px;
+    padding: 40px;
+    max-width: 500px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.5s ease;
+}
+
+.error-404-icon {
+    margin-bottom: 20px;
+}
+
+.error-404-title {
+    font-size: 6rem;
+    font-weight: 700;
+    color: var(--primary, #4285f4);
+    margin: 0;
+    line-height: 1;
+}
+
+.error-404-subtitle {
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.error-404-description {
+    font-size: 1.1rem;
+    color: var(--text-secondary, #a0a0a0);
+    margin-bottom: 30px;
+}
+
+.error-404-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.error-404-actions .home-btn,
+.error-404-actions .back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+}
+
+.error-404-actions .home-btn {
+    background-color: var(--primary, #4285f4);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.error-404-actions .back-btn {
+    background-color: transparent;
+    color: var(--text, #ffffff);
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+}
+
+.error-404-actions .home-btn:hover {
+    background-color: var(--primary-dark, #3367d6);
+    transform: translateY(-2px);
+}
+
+.error-404-actions .back-btn:hover {
+    background-color: var(--gray, rgba(255, 255, 255, 0.1));
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .error-404-content {
+        padding: 30px 20px;
+    }
+    
+    .error-404-title {
+        font-size: 5rem;
+    }
+    
+    .error-404-subtitle {
+        font-size: 1.5rem;
+    }
+    
+    .error-404-actions {
+        flex-direction: column;
+    }
+}
+
 :root[data-theme="light"] .tooltip {
     background: rgba(0, 0, 0, 0.8);
     color: white;

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>页面未找到 | 帧合智创</title>
+    <!-- Favicon设置 -->
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <!-- 支持Apple设备 -->
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
+    <!-- 支持现代浏览器 -->
+    <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="images/icons/favicon-16x16.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="msapplication-TileColor" content="#4285f4">
+    <meta name="theme-color" content="#4285f4">
+
+    <!-- 样式表引入 -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/particles.css">
+</head>
+<body>
+    <!-- 背景效果 -->
+    <div class="particles-container"></div>
+    
+    <div class="main-container">
+        <div class="content">
+            <div class="error-404-section">
+                <div class="error-404-content">
+                    <!-- 404图标 -->
+                    <div class="error-404-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" fill="var(--primary, #4285f4)"/>
+                        </svg>
+                    </div>
+                    
+                    <!-- 错误信息 -->
+                    <h1 class="error-404-title">404</h1>
+                    <h2 class="error-404-subtitle">页面未找到</h2>
+                    <p class="error-404-description">抱歉，您访问的页面不存在或已被移除</p>
+                    
+                    <!-- 返回按钮 -->
+                    <div class="error-404-actions">
+                        <a href="/" class="home-btn">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="20" height="20">
+                                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                            </svg>
+                            返回首页
+                        </a>
+                        <button class="back-btn" onclick="history.back()">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="20" height="20">
+                                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                            </svg>
+                            返回上一页
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 基础脚本 -->
+    <script src="js/particles.js"></script>
+    <script>
+        // 初始化粒子效果
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.Particles) {
+                Particles.init();
+            }
+        });
+    </script>
+</body>
+</html>
