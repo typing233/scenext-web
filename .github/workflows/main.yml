@@ -1,9 +1,9 @@
-name: Deploy to Alibaba Cloud OSS with ossutil
+name: Deploy to Alibaba Cloud OSS
 
 on:
   push:
     branches:
-      - main
+      - main  # 或您使用的分支名
 
 jobs:
   deploy:
@@ -14,14 +14,19 @@ jobs:
         
       # 如需构建步骤，请在此添加
         
+      - name: Create .ossignore file
+        run: |
+          echo ".git/" > .ossignore
+          echo ".github/" >> .ossignore
+          echo ".gitignore" >> .ossignore
+          
       - name: Install ossutil
         run: |
           wget http://gosspublic.alicdn.com/ossutil/1.7.14/ossutil64
           chmod 755 ossutil64
           
       - name: Configure ossutil
-        run: ./ossutil64 config -e scenext.cn -i ${{ secrets.OSS_ACCESS_KEY_ID }} -k ${{ secrets.OSS_ACCESS_KEY_SECRET }}
+        run: ./ossutil64 config -e oss-cn-hangzhou.aliyuncs.com -i ${{ secrets.OSS_ACCESS_KEY_ID }} -k ${{ secrets.OSS_ACCESS_KEY_SECRET }}
         
       - name: Upload to OSS
-        run: ./ossutil64 cp . oss://scenext-web/ -r -f
-        # 注意这里bucket名称后面直接是"/"，表示根目录
+        run: ./ossutil64 cp . oss://scenext-web/ -r -f --exclude-from=.ossignore
