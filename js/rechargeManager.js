@@ -45,9 +45,6 @@ const RechargeManager = {
         // 初始化充值按钮
         this.initSubmitButton();
         
-        // 初始化支付模态框
-        this.initPaymentModal();
-        
         // 加载充值记录 - 使用requestAnimationFrame确保页面渲染完成后再加载数据
         requestAnimationFrame(() => {
             this.loadRechargeRecords();
@@ -182,13 +179,64 @@ const RechargeManager = {
         }
     },
     
-    // 初始化支付模态框
-    initPaymentModal: function() {
-        // 代码保持不变...
-        const modal = document.getElementById('payment-qr-modal');
-        const closeBtn = modal?.querySelector('.modal-close-btn');
-        const cancelBtn = modal?.querySelector('.cancel-btn');
-        const modalOverlay = modal?.querySelector('.modal-overlay');
+    // 创建支付二维码模态框
+    createPaymentModal: function() {
+        // 先删除可能已存在的模态框
+        const existingModal = document.getElementById('payment-qr-modal');
+        if (existingModal) {
+            existingModal.parentNode.removeChild(existingModal);
+        }
+        
+        // 创建模态框元素
+        const modalElement = document.createElement('div');
+        modalElement.className = 'payment-qr-modal';
+        modalElement.id = 'payment-qr-modal';
+        
+        // 设置模态框HTML
+        modalElement.innerHTML = `
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>请扫码支付</h3>
+                    <button class="modal-close-btn">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="qr-code-container">
+                        <div id="payment-qr-code" class="qr-code"></div>
+                        <div class="qr-info">
+                            <div class="qr-amount">¥<span id="qr-amount">0</span></div>
+                            <div class="qr-order-no">订单号: <span id="qr-order-no">--</span></div>
+                            <div class="qr-expiry">有效期: <span id="qr-expiry-time">15:00</span></div>
+                        </div>
+                    </div>
+                    <div class="payment-help">
+                        <p>请使用<span id="payment-method-text">微信</span>扫描二维码完成支付</p>
+                        <p>支付完成后请勿关闭此窗口，系统会自动验证支付结果</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="payment-status" id="payment-status">等待支付中...</div>
+                    <button class="cancel-btn">取消支付</button>
+                </div>
+            </div>
+        `;
+        
+        // 将模态框添加到body
+        document.body.appendChild(modalElement);
+        
+        // 添加事件监听
+        this.initPaymentModalEvents(modalElement);
+        
+        return modalElement;
+    },
+    
+    // 初始化支付模态框事件
+    initPaymentModalEvents: function(modal) {
+        if (!modal) return;
+        
+        const closeBtn = modal.querySelector('.modal-close-btn');
+        const cancelBtn = modal.querySelector('.cancel-btn');
+        const modalOverlay = modal.querySelector('.modal-overlay');
         
         if (closeBtn) {
             closeBtn.addEventListener('click', () => {
@@ -459,7 +507,8 @@ const RechargeManager = {
                         total_fee: totalFee,
                         add_scores: this.selectedScores,
                         status: 0,  // 未支付
-                        payment_method: this.selectedPaymentMethod
+                        payment_method: this.selectedPaymentMethod,
+                        type:"recharge" // 默认充值
                     }
                 ]);
                 
@@ -508,8 +557,12 @@ const RechargeManager = {
     
     // 显示支付二维码模态框
     showPaymentModal: function(orderNo, amount) {
-        const modal = document.getElementById('payment-qr-modal');
-        if (!modal) return;
+        // 创建或获取模态框
+        let modal = document.getElementById('payment-qr-modal');
+        
+        if (!modal) {
+            modal = this.createPaymentModal();
+        }
         
         // 更新二维码信息
         const qrAmount = document.getElementById('qr-amount');
@@ -524,7 +577,11 @@ const RechargeManager = {
         }
         
         // 显示模态框
-        modal.classList.add('active');
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                modal.classList.add('active');
+            });
+        });
         
         // 生成二维码（在实际项目中，这应该是由服务器提供的支付二维码URL）
         this.generateQRCode(orderNo);
@@ -541,6 +598,13 @@ const RechargeManager = {
         const modal = document.getElementById('payment-qr-modal');
         if (modal) {
             modal.classList.remove('active');
+            
+            // 延迟移除DOM元素，以便动画完成
+            setTimeout(() => {
+                if (modal.parentNode) {
+                    modal.parentNode.removeChild(modal);
+                }
+            }, 300);
         }
         
         // 清除定时器

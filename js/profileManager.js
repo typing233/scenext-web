@@ -137,6 +137,7 @@ const ProfileManager = {
                             <button type="button" class="verification-code-btn" id="phone-send-code-btn">获取验证码</button>
                         </div>
                     </div>
+                    <div id="profile-captcha-container" class="captcha-container"></div>
                 </div>
                 <div class="modal-footer">
                     <button class="cancel-btn">取消</button>
@@ -236,17 +237,37 @@ const ProfileManager = {
                     return;
                 }
                 
-                // 发送验证码
+                // 发送验证码前先进行人机验证
                 sendCodeBtn.disabled = true;
-                sendCodeBtn.textContent = '发送中...';
+                sendCodeBtn.textContent = '验证中...';
                 
                 try {
+                    // 初始化验证码组件
+                    const captchaToken = await Auth.initTurnstile('profile-captcha-container');
+                    
+                    if (!captchaToken) {
+                        throw new Error('验证失败，请重试');
+                    }
+                    
+                    // 发送验证码
+                    sendCodeBtn.textContent = '发送中...';
+                    
                     const contactValue = '+86' + phoneNumber;
                     const { error } = await supabase.auth.signInWithOtp({
-                        phone: contactValue
+                        phone: contactValue,
+                        options: {
+                            captchaToken: captchaToken
+                        }
                     });
                 
                     if (error) throw error;
+                    
+                    // 隐藏验证码
+                    const captchaContainer = document.getElementById('profile-captcha-container');
+                    if (captchaContainer) {
+                        captchaContainer.classList.remove('active');
+                        captchaContainer.innerHTML = '';
+                    }
                     
                     Auth.startCountdown(sendCodeBtn, 60);
                     toast.success('验证码已发送至手机');
@@ -255,6 +276,13 @@ const ProfileManager = {
                     toast.error('发送验证码失败: ' + (error.message || '未知错误'));
                     sendCodeBtn.disabled = false;
                     sendCodeBtn.textContent = '获取验证码';
+                    
+                    // 重置验证码
+                    const captchaContainer = document.getElementById('profile-captcha-container');
+                    if (captchaContainer) {
+                        captchaContainer.classList.remove('active');
+                        captchaContainer.innerHTML = '';
+                    }
                 }
             });
         }
@@ -287,27 +315,34 @@ const ProfileManager = {
                 
                 try {
                     const contactValue = '+86' + phoneNumber;
+                    
+                    // 先验证OTP
+                    const { data: verifyData, error: verifyError } = await supabase.auth.verifyOtp({
+                        phone: contactValue,
+                        token: verificationCode,
+                        type: 'sms'
+                    });
+                    
+                    if (verifyError) throw verifyError;
+                    
+                    // 验证成功后更新用户手机号
                     const { data, error } = await supabase.auth.updateUser({
                         phone: contactValue
                     });
                     
                     if (error) throw error;
                     
-                    // 更新本地存储的用户联系方式
+                    // 更新本地存储的联系方式
                     localStorage.setItem('userContact', contactValue);
                     
-                    toast.success('手机号更新成功');
-                    this.hidePhoneChangeModal();
+                    // 重新加载用户信息
+                    await this.loadUserInfo();
                     
-                    // 刷新显示
-                    const userPhone = document.getElementById('user-phone');
-                    if (userPhone) {
-                        userPhone.textContent = phoneNumber.substring(0, 3) + '****' + phoneNumber.substring(7);
-                    }
+                    toast.success('手机号更换成功');
+                    this.hidePhoneChangeModal();
                 } catch (error) {
                     console.error('更新手机号失败:', error);
                     toast.error('更新手机号失败: ' + (error.message || '未知错误'));
-                } finally {
                     confirmBtn.disabled = false;
                     confirmBtn.textContent = '确认更换';
                 }

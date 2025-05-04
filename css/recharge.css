@@ -130,13 +130,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background: white;
 }
 
 .payment-icon svg {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
 }
 
 .wechat-icon svg {
@@ -218,6 +216,35 @@
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed; /* 使用固定表格布局提高性能 */
+}
+
+/* 设置表格各列宽度 */
+.records-table th:nth-child(1),
+.records-table td:nth-child(1) {
+    width: 30%; /* 订单编号列宽度 */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* 超出部分显示省略号 */
+}
+
+.records-table th:nth-child(2),
+.records-table td:nth-child(2) {
+    width: 15%; /* 金额列宽度 */
+}
+
+.records-table th:nth-child(3),
+.records-table td:nth-child(3) {
+    width: 15%; /* 积分列宽度 */
+}
+
+.records-table th:nth-child(4),
+.records-table td:nth-child(4) {
+    width: 15%; /* 状态列宽度 */
+}
+
+.records-table th:nth-child(5),
+.records-table td:nth-child(5) {
+    width: 25%; /* 时间列宽度 */
 }
 
 .records-table th,
