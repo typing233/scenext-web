@@ -298,7 +298,7 @@ const Auth = {
                 console.error('获取会话状态失败:', error);
                 return false;
             }
-            localStorage.setItem('access_token', data.session.access_token);
+            
             return !!data.session;
         } catch (error) {
             console.error('检查登录状态失败:', error);

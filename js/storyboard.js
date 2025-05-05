@@ -223,9 +223,9 @@ const StoryboardMaker = {
         
         // 创建EventSource连接后端SSE流
         try {
-          
+      
             const apiEndpoint = 'https://api.scenext.cn/generate-storyboard';
-            this.sseSource = new EventSource(`${apiEndpoint}?prompt=${encodeURIComponent(this.prompt)}&token=${localStorage.getItem('access_token') || ''}`);
+            this.sseSource = new EventSource(`${apiEndpoint}?prompt=${encodeURIComponent(this.prompt)}&token=${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`);
             
             // 处理分镜数据流
             this.sseSource.onmessage = (event) => {
@@ -1086,7 +1086,7 @@ const StoryboardMaker = {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`
+                    'Authorization': `Bearer ${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`
                 },
                 body: JSON.stringify(videoData)
             });

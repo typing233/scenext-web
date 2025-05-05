@@ -372,7 +372,7 @@ const RechargeManager = {
                 // 创建表格行
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${record.order_no}</td>
+                    <td>${record.id}</td>
                     <td>${amount}</td>
                     <td>${record.add_scores}</td>
                     <td><span class="status-tag ${statusClass}">${statusText}</span></td>

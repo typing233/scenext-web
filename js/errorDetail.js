@@ -394,13 +394,13 @@ const ErrorDetail = {
                 scenes: formData.scenes,
                 config: formData.config
             };
-            
+    
             // 发送到生成API
             const response = await fetch('https://api.scenext.cn/gen_video', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`
+                    'Authorization': `Bearer ${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`
                 },
                 body: JSON.stringify(videoData)
             });
