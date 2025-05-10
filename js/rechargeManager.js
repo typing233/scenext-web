@@ -1025,8 +1025,6 @@ const RechargeManager = {
                             // 清除存储的支付信息
                             localStorage.removeItem('pendingPayment');
                             
-                            // 显示成功信息
-                            this.showPaymentSuccessMessage(paymentInfo.amount, paymentInfo.scores);
                         } catch (e) {
                             console.error('解析支付信息失败:', e);
                         }
@@ -1041,41 +1039,6 @@ const RechargeManager = {
                 toast.error('检查支付状态失败');
             }
         }
-    },
-    
-    // 显示支付成功信息
-    showPaymentSuccessMessage: function(amount, scores) {
-        // 创建一个临时的成功提示框
-        const successElement = document.createElement('div');
-        successElement.className = 'payment-success-message';
-        successElement.innerHTML = `
-            <div class="success-icon">✓</div>
-            <h3>充值成功</h3>
-            <p>已成功充值 <span class="highlight">¥${amount}</span></p>
-            <p>获得 <span class="highlight">${scores.toLocaleString()}</span> 积分</p>
-        `;
-        
-        // 添加到页面
-        document.body.appendChild(successElement);
-        
-        // 显示动画
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                successElement.classList.add('active');
-            });
-        });
-        
-        // 3秒后自动移除
-        setTimeout(() => {
-            successElement.classList.remove('active');
-            
-            // 等待动画完成后移除元素
-            setTimeout(() => {
-                if (successElement.parentNode) {
-                    successElement.parentNode.removeChild(successElement);
-                }
-            }, 500);
-        }, 3000);
     },
 
     // 处理表单提交方式的支付
