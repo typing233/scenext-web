@@ -21,7 +21,7 @@ const RechargeManager = {
     },
     
     // 当前选择的支付方式
-    selectedPaymentMethod: 'wechat',
+    selectedPaymentMethod: 'wxpay',
     
     // 当前选择的充值金额和积分
     selectedAmount: 0,
@@ -49,6 +49,9 @@ const RechargeManager = {
         requestAnimationFrame(() => {
             this.loadRechargeRecords();
         });
+
+        // 检查移动端用户从支付页面回来后的支付状态
+        this.checkMobilePaymentReturn();
     },
     
     // 初始化充值金额选项
@@ -204,14 +207,13 @@ const RechargeManager = {
                     <div class="qr-code-container">
                         <div id="payment-qr-code" class="qr-code"></div>
                         <div class="qr-info">
+                            <div class="qr-order-no" style="display:none;">订单号: <span id="qr-order-no">--</span></div>
                             <div class="qr-amount">¥<span id="qr-amount">0</span></div>
-                            <div class="qr-order-no">订单号: <span id="qr-order-no">--</span></div>
                             <div class="qr-expiry">有效期: <span id="qr-expiry-time">15:00</span></div>
                         </div>
                     </div>
                     <div class="payment-help">
                         <p>请使用<span id="payment-method-text">微信</span>扫描二维码完成支付</p>
-                        <p>支付完成后请勿关闭此窗口，系统会自动验证支付结果</p>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -239,16 +241,18 @@ const RechargeManager = {
         const modalOverlay = modal.querySelector('.modal-overlay');
         
         if (closeBtn) {
-            closeBtn.addEventListener('click', () => {
+            closeBtn.addEventListener('click',() => {
                 this.hidePaymentModal();
+                this.cancelOrder();
             });
         }
         
         if (cancelBtn) {
-            cancelBtn.addEventListener('click', async () => {
-                // 取消订单逻辑
-                await this.cancelOrder();
+            cancelBtn.addEventListener('click', () => {
                 this.hidePaymentModal();
+                // 取消订单逻辑
+               this.cancelOrder();
+               
             });
         }
         
@@ -256,6 +260,7 @@ const RechargeManager = {
             modalOverlay.addEventListener('click', (e) => {
                 if (e.target === modalOverlay) {
                     this.hidePaymentModal();
+                    this.cancelOrder();
                 }
             });
         }
@@ -473,53 +478,78 @@ const RechargeManager = {
     // 创建支付订单
     createPaymentOrder: async function() {
         try {
-            // 获取当前用户
-            const user = await Auth.getCurrentUser();
-            if (!user) {
-                toast.error('获取用户信息失败');
-                return;
-            }
-            
             // 显示加载状态
             const submitBtn = document.getElementById('submit-recharge-btn');
             submitBtn.disabled = true;
             submitBtn.textContent = '生成订单中...';
             
-            // 生成唯一订单号
-            const orderNo = this.generateOrderNo();
-            
             // 金额转换为分 (元 * 100)
             const totalFee = this.selectedAmount * 100;
+            console.log(this.detectDeviceType())
+            // API调用创建订单
+            // 调用服务器API创建订单并获取支付二维码
+            let response = await fetch('https://pay.scenext.cn/creatOrder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`
+                },
+                body:JSON.stringify({
+                    description:"积分充值",
+                    total_fee:totalFee,
+                    payment_method:this.selectedPaymentMethod,
+                    type:"recharge",
+                    platform:this.detectDeviceType()
+                })
+            });
+
+            response = await response.json()
+            console.log(response)
+            let orderNo = ''
             
-            // API调用创建订单（这里为模拟实现）
-            // 实际环境中，应当调用服务器API创建订单并获取支付二维码
-            
-            // 模拟API调用延迟
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            
-            // 创建订单记录
-            const { data, error } = await supabase
-                .from('pay_orders')
-                .insert([
-                    {
-                        order_no: orderNo,
-                        user_id: user.id,
-                        total_fee: totalFee,
-                        add_scores: this.selectedScores,
-                        status: 0,  // 未支付
-                        payment_method: this.selectedPaymentMethod,
-                        type:"recharge" // 默认充值
+            if(response['state']=='success'){
+                // 恢复按钮状态
+                submitBtn.disabled = false;
+                submitBtn.textContent = '确认支付';
+                // 获取订单号
+                orderNo = response['message']['order_no']
+                if(response['message']['type']=='code_url'){
+                    // 显示支付二维码模态框
+                    const code_url = response['message']['content'];
+                    
+                    await this.showPaymentModal(orderNo, this.selectedAmount, code_url);
+                }else if(response['message']['type']=='web_url'){
+                    // 跳转到支付页面
+                    const web_url = response['message']['content'];
+                    // 创建支付信息存储
+                    this.storePaymentInfo(orderNo, this.selectedAmount, this.selectedScores);
+                    
+                    // 根据设备类型处理不同的支付跳转逻辑
+                    if (this.detectDeviceType() === 'h5') {
+                        // 移动端直接跳转
+                        this.redirectToPayment(web_url, orderNo);
+                    } else {
+                        // PC端打开新窗口并显示支付引导
+                        this.openPaymentWindow(web_url, orderNo, this.selectedAmount);
                     }
-                ]);
+                }else if(response['message']['type']=='form_url'){
+                    // html form表单提交方式支付
+                    const formHtml = response['message']['content'];
+                    
+                    // 创建支付信息存储
+                    this.storePaymentInfo(orderNo, this.selectedAmount, this.selectedScores);
+                    
+                    // 处理表单提交方式的支付
+                    this.handleFormSubmitPayment(formHtml, orderNo);
+                }
+            } else {
+                console.error('创建订单失败:', response);
+                toast.error('创建订单失败: ' + (response.message || '未知错误'));
                 
-            if (error) throw error;
-            
-            // 恢复按钮状态
-            submitBtn.disabled = false;
-            submitBtn.textContent = '确认支付';
-            
-            // 显示支付二维码模态框
-            this.showPaymentModal(orderNo, this.selectedAmount);
+                // 恢复按钮状态
+                submitBtn.disabled = false;
+                submitBtn.textContent = '确认支付';
+            }
             
             // 重新加载充值记录
             await this.loadRechargeRecords();
@@ -536,27 +566,20 @@ const RechargeManager = {
         }
     },
     
-    // 生成订单号
-    generateOrderNo: function() {
-        // 代码保持不变...
-        const now = new Date();
-        const timestamp = [
-            now.getFullYear(),
-            String(now.getMonth() + 1).padStart(2, '0'),
-            String(now.getDate()).padStart(2, '0'),
-            String(now.getHours()).padStart(2, '0'),
-            String(now.getMinutes()).padStart(2, '0'),
-            String(now.getSeconds()).padStart(2, '0')
-        ].join('');
+    // 判断当前是PC还是H5
+    detectDeviceType: function() {
+        // 使用 userAgent 进行移动设备检测
+        const userAgent = navigator.userAgent || window.opera;
         
-        // 6位随机数
-        const random = Math.floor(Math.random() * 999999).toString().padStart(6, '0');
+        // 检测是否是移动设备的正则表达式
+        const mobileRegex = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i;
         
-        return 'P' + timestamp + random;
+        // 如果匹配移动设备正则表达式，返回 'h5'，否则返回 'pc'
+        return mobileRegex.test(userAgent) ? 'h5' : 'pc';
     },
     
     // 显示支付二维码模态框
-    showPaymentModal: function(orderNo, amount) {
+    showPaymentModal: async function(orderNo, amount, code_url) {
         // 创建或获取模态框
         let modal = document.getElementById('payment-qr-modal');
         
@@ -572,8 +595,7 @@ const RechargeManager = {
         if (qrAmount) qrAmount.textContent = amount;
         if (qrOrderNo) qrOrderNo.textContent = orderNo;
         if (paymentMethodText) {
-            paymentMethodText.textContent = 
-                this.selectedPaymentMethod === 'wechat' ? '微信' : '支付宝';
+            paymentMethodText.textContent = this.selectedPaymentMethod === 'wxpay' ? '微信' : '支付宝';
         }
         
         // 显示模态框
@@ -583,14 +605,14 @@ const RechargeManager = {
             });
         });
         
-        // 生成二维码（在实际项目中，这应该是由服务器提供的支付二维码URL）
-        this.generateQRCode(orderNo);
+        // 生成二维码（使用服务器提供的支付二维码URL）
+        this.generateQRCode(code_url);
         
         // 开始倒计时
-        this.startExpiryCountdown();
-        
+        await this.startExpiryCountdown();
+        const paymentStatus = document.getElementById('payment-status');
         // 开始轮询检查支付状态
-        this.startPaymentStatusCheck(orderNo);
+        this.startPaymentStatusCheck(orderNo,paymentStatus);
     },
     
     // 隐藏支付二维码模态框
@@ -620,29 +642,47 @@ const RechargeManager = {
         }
     },
     
-    // 生成二维码 (模拟实现)
-    generateQRCode: function(orderNo) {
+    // 生成二维码
+    generateQRCode: function(code_url) {
         const qrElement = document.getElementById('payment-qr-code');
         if (!qrElement) return;
         
-        // 模拟：在实际项目中使用真实的二维码生成库，例如 qrcode.js
-        qrElement.innerHTML = `
-            <div style="text-align:center;padding:20px;">
-                <svg viewBox="0 0 100 100" width="160" height="160">
-                    <rect x="10" y="10" width="80" height="80" fill="none" stroke="#000" />
-                    <text x="50" y="50" text-anchor="middle" dominant-baseline="middle" font-size="10">
-                        ${this.selectedPaymentMethod === 'wechat' ? '微信' : '支付宝'}支付
-                    </text>
-                    <text x="50" y="65" text-anchor="middle" dominant-baseline="middle" font-size="8">
-                        订单号: ${orderNo.substring(0, 8)}...
-                    </text>
-                </svg>
-            </div>
-        `;
+        // 清空容器
+        qrElement.innerHTML = '';
+        
+        // 如果没有提供有效的code_url，则显示提示信息
+        if (!code_url) {
+            qrElement.innerHTML = `
+                <div style="text-align:center;padding:20px;">
+                    <p>二维码加载失败</p>
+                </div>
+            `;
+            return;
+        }
+        
+        try {
+            // 使用QRCode.js库生成二维码
+            // 注意：需要在页面中引入QRCode.js库
+            new QRCode(qrElement, {
+                text: code_url,
+                width: 180,
+                height: 180,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        } catch (error) {
+            console.error('生成二维码失败:', error);
+            qrElement.innerHTML = `
+                <div style="text-align:center;padding:20px;">
+                    <p>二维码生成失败</p>
+                </div>
+            `;
+        }
     },
     
     // 开始过期时间倒计时
-    startExpiryCountdown: function() {
+    startExpiryCountdown: async function() {
         const expiryElement = document.getElementById('qr-expiry-time');
         if (!expiryElement) return;
         
@@ -663,7 +703,7 @@ const RechargeManager = {
         updateExpiry();
         
         // 创建倒计时定时器
-        this.countdownTimer = setInterval(() => {
+        this.countdownTimer = setInterval(async () => {
             if (seconds > 0) {
                 seconds--;
             } else if (minutes > 0) {
@@ -675,7 +715,7 @@ const RechargeManager = {
                 this.countdownTimer = null;
                 
                 // 订单过期处理
-                this.handleOrderExpired();
+                await this.handleOrderExpired();
                 return;
             }
             
@@ -684,12 +724,28 @@ const RechargeManager = {
     },
     
     // 处理订单过期
-    handleOrderExpired: function() {
+    handleOrderExpired: async function() {
         const paymentStatus = document.getElementById('payment-status');
         if (paymentStatus) {
             paymentStatus.textContent = '订单已过期，请重新支付';
             paymentStatus.style.color = '#f5222d';
         }
+        // 从页面元素中获取订单号
+        const qrOrderNo = document.getElementById('qr-order-no');
+        if (!qrOrderNo || !qrOrderNo.textContent) {
+            console.error('找不到有效的订单号');
+            return;
+        }
+        // 关闭订单
+        let response = await fetch('https://pay.scenext.cn/closeOrder/'+qrOrderNo.textContent, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`
+            }
+        });
+        response = await response.json()
+        console.log(response)
         
         // 清除支付状态检查定时器
         if (this.paymentCheckTimer) {
@@ -699,24 +755,24 @@ const RechargeManager = {
     },
     
     // 开始轮询检查支付状态
-    startPaymentStatusCheck: function(orderNo) {
-        // 代码保持不变...
-        const paymentStatus = document.getElementById('payment-status');
+    startPaymentStatusCheck: function(orderNo,paymentStatus) {
         
-        // 每3秒检查一次支付状态
+        // 每2.5秒检查一次支付状态
         this.paymentCheckTimer = setInterval(async () => {
             try {
                 // 查询订单状态
-                const { data, error } = await supabase
-                    .from('pay_orders')
-                    .select('status')
-                    .eq('order_no', orderNo)
-                    .single();
-                
-                if (error) throw error;
-                
+                let response = await fetch('https://pay.scenext.cn/queryOrder/'+orderNo, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`
+                    }
+                });
+                response = await response.json()
+               
                 // 如果订单已支付
-                if (data && data.status === 1) {
+                if (response['state']=='success' && response['message']=='SUCCESS') {
+
                     if (paymentStatus) {
                         paymentStatus.textContent = '支付成功，正在处理...';
                         paymentStatus.classList.add('success');
@@ -726,10 +782,10 @@ const RechargeManager = {
                     clearInterval(this.paymentCheckTimer);
                     this.paymentCheckTimer = null;
                     
-                    // 3秒后关闭模态框
+                    // 1.5秒后关闭模态框
                     setTimeout(() => {
-                        this.hidePaymentModal();
-                        
+                        this.hidePaymentModal(); // 二维码模态框
+                        this.hidePaymentGuideModal(); // 支付引导模态框
                         // 重新加载充值记录
                         this.loadRechargeRecords();
                         
@@ -740,11 +796,11 @@ const RechargeManager = {
                         if (window.ProfileManager) {
                             ProfileManager.loadUserInfo();
                         }
-                    }, 3000);
+                    }, 1500);
                 }
                 
                 // 如果订单已关闭
-                else if (data && data.status === -1) {
+                else if (response['state']=='success' && response['message']=='CLOSED') {
                     if (paymentStatus) {
                         paymentStatus.textContent = '订单已取消';
                         paymentStatus.style.color = '#f5222d';
@@ -757,27 +813,32 @@ const RechargeManager = {
             } catch (error) {
                 console.error('检查支付状态失败:', error);
             }
-        }, 3000);
+        }, 2500);
     },
     
     // 取消订单
-    cancelOrder: async function() {
+    cancelOrder: async function(orderNo) {
         try {
-            // 获取订单号
-            const qrOrderNo = document.getElementById('qr-order-no');
-            if (!qrOrderNo) return;
-            
-            const orderNo = qrOrderNo.textContent;
-            if (!orderNo) return;
+            // 如果没有传入orderNo，则尝试从元素中获取
+            if (!orderNo) {
+                // 获取订单号
+                const qrOrderNo = document.getElementById('qr-order-no');
+                if (!qrOrderNo) return;
+                
+                orderNo = qrOrderNo.textContent;
+                if (!orderNo) return;
+            }
             
             // 更新订单状态为已关闭
-            const { error } = await supabase
-                .from('pay_orders')
-                .update({ status: -1 })
-                .eq('order_no', orderNo);
-            
-            if (error) throw error;
-            
+            let response = await fetch('https://pay.scenext.cn/closeOrder/'+orderNo, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`
+                }
+            });
+            response = await response.json()
+            console.log(response)
             // 清除支付状态检查定时器
             if (this.paymentCheckTimer) {
                 clearInterval(this.paymentCheckTimer);
@@ -793,33 +854,392 @@ const RechargeManager = {
         }
     },
     
-    // 模拟支付成功 (仅用于演示)
-    simulatePaymentSuccess: async function() {
-        try {
-            // 获取订单号
-            const qrOrderNo = document.getElementById('qr-order-no');
-            if (!qrOrderNo) return;
-            
-            const orderNo = qrOrderNo.textContent;
-            if (!orderNo) return;
-            
-            // 更新订单状态为已支付
-            const { error } = await supabase
-                .from('pay_orders')
-                .update({ 
-                    status: 1,
-                    paid_at: new Date().toISOString()
-                })
-                .eq('order_no', orderNo);
-            
-            if (error) throw error;
-            
-            toast.info('已模拟支付成功');
-        } catch (error) {
-            console.error('模拟支付失败:', error);
-            toast.error('模拟支付失败: ' + (error.message || '未知错误'));
+    // 存储支付信息，用于支付完成后的验证
+    storePaymentInfo: function(orderNo, amount, scores) {
+        // 将支付相关信息存储在本地，用于支付完成后验证
+        const paymentInfo = {
+            orderNo: orderNo,
+            amount: amount,
+            scores: scores,
+            timestamp: Date.now(),
+            paymentMethod: this.selectedPaymentMethod
+        };
+        
+        // 使用localStorage存储支付信息
+        localStorage.setItem('pendingPayment', JSON.stringify(paymentInfo));
+    },    // PC端支付 - 打开新窗口并显示支付引导
+    openPaymentWindow: function(web_url, orderNo, amount) {
+        // 尝试打开支付页面的新窗口
+        const payWindow = window.open(web_url, '_blank');
+        // 记录URL以便后续使用
+        console.log(web_url);
+        
+        // 创建支付引导模态框
+        const modalElement = document.createElement('div');
+        modalElement.className = 'payment-guide-modal';
+        modalElement.id = 'payment-guide-modal';
+        
+        // 检测弹窗是否被阻止
+        const isPopupBlocked = !payWindow || payWindow.closed || typeof payWindow.closed === 'undefined';
+        
+        // 设置模态框HTML
+        modalElement.innerHTML = `
+            <div class="modal-overlay"></div>            
+            <div class="modal-content">
+                <div class="modal-body">
+                    ${isPopupBlocked ? '<div class="popup-blocked-warning">浏览器已阻止弹窗，请点击下方按钮手动跳转到支付页面</div>' : ''}
+                    <a href="${web_url}" target="_blank" class="payment-link">
+                        前往支付页面
+                    </a>
+                </div>
+                <div class="modal-footer">
+                    <div class="payment-status" id="guide-payment-status">等待支付中...</div>
+                    <button class="cancel-btn" style="padding: 8px 16px; background-color: #4a90e2; color: white; border: none; border-radius: 4px; font-size: 14px; cursor: pointer; transition: background-color 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">我已完成支付</button>
+                </div>
+            </div>
+        `;
+        
+        // 将模态框添加到body
+        document.body.appendChild(modalElement);
+        
+        // 添加事件监听
+        this.initPaymentGuideEvents(modalElement, web_url, orderNo, payWindow);
+        
+        // 显示模态框
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                modalElement.classList.add('active');
+            });
+        });
+        
+        const guidePaymentStatus = document.getElementById("guide-payment-status")
+        // 开始轮询支付状态
+        this.startPaymentStatusCheck(orderNo,guidePaymentStatus);
+    },    // 初始化支付引导模态框事件
+    initPaymentGuideEvents: function(modal, web_url, orderNo, payWindow) {
+        if (!modal) return;
+        
+        const cancelBtn = modal.querySelector('.cancel-btn');
+        const modalOverlay = modal.querySelector('.modal-overlay');
+        
+        // 取消支付按钮
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', () => {
+                this.hidePaymentGuideModal();
+                this.cancelOrder(orderNo);
+            });
         }
-    }
+        
+        // 点击遮罩层
+        if (modalOverlay) {
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    this.hidePaymentGuideModal();
+                    this.cancelOrder(orderNo);
+                }
+            });
+        }
+    },
+      // 隐藏支付引导模态框
+    hidePaymentGuideModal: function() {
+        const modal = document.getElementById('payment-guide-modal');
+        if (modal) {
+            modal.classList.remove('active');
+            
+            // 延迟移除DOM元素，以便动画完成
+            setTimeout(() => {
+                if (modal.parentNode) {
+                    modal.parentNode.removeChild(modal);
+                }
+            }, 300);
+        }
+        
+        // 清除定时器
+        if (this.paymentCheckTimer) {
+            clearInterval(this.paymentCheckTimer);
+            this.paymentCheckTimer = null;
+        }
+        
+        // 重新加载充值记录，以确保显示最新状态
+        this.loadRechargeRecords();
+    },
+
+    // 移动端支付 - 直接跳转到支付链接
+    redirectToPayment: function(web_url, orderNo) {
+        // 移动端直接跳转到支付页面
+        // 首先设置一个标记，用于用户回到应用时检测支付状态
+        sessionStorage.setItem('paymentPending', 'true');
+        sessionStorage.setItem('paymentOrderNo', orderNo);
+        
+        // 跳转到支付链接
+        window.location.href = web_url;
+    },
+
+    // 检查移动端用户从支付页面回来后的支付状态
+    checkMobilePaymentReturn: async function() {
+        // 检查是否有待处理的支付
+        if (sessionStorage.getItem('paymentPending') === 'true') {
+            const orderNo = sessionStorage.getItem('paymentOrderNo');
+            
+            if (!orderNo) {
+                console.error('支付订单号丢失');
+                sessionStorage.removeItem('paymentPending');
+                return;
+            }
+            
+            // 清除标记
+            sessionStorage.removeItem('paymentPending');
+            sessionStorage.removeItem('paymentOrderNo');
+            
+            try {
+                // 显示检查中的提示
+                toast.info('正在验证支付结果，请稍候...');
+                
+                // 查询订单状态
+                let response = await fetch('https://pay.scenext.cn/queryOrder/' + orderNo, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`
+                    }
+                });
+                response = await response.json();
+                
+                // 支付成功
+                if (response['state'] == 'success' && response['message'] == 'SUCCESS') {
+                    toast.success('充值成功，积分已添加到您的账户');
+                    
+                    // 重新加载充值记录
+                    this.loadRechargeRecords();
+                    
+                    // 刷新个人中心积分显示
+                    if (window.ProfileManager) {
+                        ProfileManager.loadUserInfo();
+                    }
+                    
+                    // 从localStorage获取之前存储的支付信息
+                    const paymentInfoStr = localStorage.getItem('pendingPayment');
+                    if (paymentInfoStr) {
+                        try {
+                            const paymentInfo = JSON.parse(paymentInfoStr);
+                            // 清除存储的支付信息
+                            localStorage.removeItem('pendingPayment');
+                            
+                            // 显示成功信息
+                            this.showPaymentSuccessMessage(paymentInfo.amount, paymentInfo.scores);
+                        } catch (e) {
+                            console.error('解析支付信息失败:', e);
+                        }
+                    }
+                } 
+                // 支付失败或未完成
+                else {
+                    toast.warning('支付未完成或已取消');
+                }
+            } catch (error) {
+                console.error('检查支付状态失败:', error);
+                toast.error('检查支付状态失败');
+            }
+        }
+    },
+    
+    // 显示支付成功信息
+    showPaymentSuccessMessage: function(amount, scores) {
+        // 创建一个临时的成功提示框
+        const successElement = document.createElement('div');
+        successElement.className = 'payment-success-message';
+        successElement.innerHTML = `
+            <div class="success-icon">✓</div>
+            <h3>充值成功</h3>
+            <p>已成功充值 <span class="highlight">¥${amount}</span></p>
+            <p>获得 <span class="highlight">${scores.toLocaleString()}</span> 积分</p>
+        `;
+        
+        // 添加到页面
+        document.body.appendChild(successElement);
+        
+        // 显示动画
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                successElement.classList.add('active');
+            });
+        });
+        
+        // 3秒后自动移除
+        setTimeout(() => {
+            successElement.classList.remove('active');
+            
+            // 等待动画完成后移除元素
+            setTimeout(() => {
+                if (successElement.parentNode) {
+                    successElement.parentNode.removeChild(successElement);
+                }
+            }, 500);
+        }, 3000);
+    },
+
+    // 处理表单提交方式的支付
+    handleFormSubmitPayment: function(formHtml, orderNo) {
+        // 创建一个隐藏的表单容器
+        const formContainer = document.createElement('div');
+        formContainer.style.position = 'fixed';
+        formContainer.style.top = '-9999px';
+        formContainer.style.left = '-9999px';
+        formContainer.innerHTML = formHtml;
+        
+        // 添加到页面
+        document.body.appendChild(formContainer);
+        
+        // 找到表单元素
+        const form = formContainer.querySelector('form');
+        
+        if (!form) {
+            console.error('支付表单不存在');
+            toast.error('创建支付表单失败');
+            return;
+        }
+        
+        // 创建支付引导
+        this.createFormPaymentGuide(orderNo, this.selectedAmount, form);
+        
+        // 自动提交表单
+        try {
+            setTimeout(() => {
+                form.submit();
+            }, 100);
+        } catch (error) {
+            console.error('自动提交表单失败:', error);
+            toast.error('打开支付页面失败');
+        }
+    },
+    
+    // 创建表单支付引导界面
+    createFormPaymentGuide: function(orderNo, amount, form) {
+        // 创建支付引导模态框
+        const modalElement = document.createElement('div');
+        modalElement.className = 'payment-guide-modal';
+        modalElement.id = 'payment-form-guide-modal';
+        
+        // 设置模态框HTML
+        modalElement.innerHTML = `
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>跳转到支付页面</h3>
+                    <button class="modal-close-btn">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="payment-guide-container">
+                        <div class="payment-icon ${this.selectedPaymentMethod === 'wxpay' ? 'wxpay-icon' : 'alipay-icon'}"></div>
+                        <h4>即将跳转到支付页面</h4>
+                        <p>订单金额：<span class="guide-amount">¥${amount}</span></p>
+                        <p>订单号：<span class="guide-order-no">${orderNo}</span></p>
+                        <div class="payment-steps">
+                            <p>1. 系统正在自动跳转到支付页面，请稍候...</p>
+                            <p>2. 如未自动跳转，请点击下方"手动跳转"按钮</p>
+                            <p>3. 支付完成后，请返回本页点击"我已完成支付"</p>
+                        </div>
+                        <div class="payment-actions">
+                            <button class="manual-submit-btn">手动跳转</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="payment-status" id="form-payment-status">准备跳转中...</div>
+                    <button class="cancel-btn">取消支付</button>
+                </div>
+            </div>
+        `;
+        
+        // 将模态框添加到body
+        document.body.appendChild(modalElement);
+        
+        // 添加事件监听
+        this.initFormPaymentGuideEvents(modalElement, orderNo, form);
+        
+        // 显示模态框
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                modalElement.classList.add('active');
+                
+                // 更新状态文本
+                const statusElement = document.getElementById('form-payment-status');
+                if (statusElement) {
+                    setTimeout(() => {
+                        statusElement.textContent = '正在跳转到支付页面...';
+                    }, 500);
+                    
+                    // 延迟一点显示提示，等待表单提交
+                    setTimeout(() => {
+                        statusElement.textContent = '如果没有自动跳转，请点击"手动跳转"按钮';
+                    }, 3000);
+                }
+            });
+        });
+    },
+    
+    // 初始化表单支付引导事件
+    initFormPaymentGuideEvents: function(modal, orderNo, form) {
+        if (!modal) return;
+        
+        const closeBtn = modal.querySelector('.modal-close-btn');
+        const cancelBtn = modal.querySelector('.cancel-btn');
+        const manualSubmitBtn = modal.querySelector('.manual-submit-btn');
+        const modalOverlay = modal.querySelector('.modal-overlay');
+        
+        // 手动跳转按钮
+        if (manualSubmitBtn) {
+            manualSubmitBtn.addEventListener('click', () => {
+                try {
+                    form.submit();
+                } catch (error) {
+                    console.error('手动提交表单失败:', error);
+                    toast.error('打开支付页面失败');
+                }
+            });
+        }
+        
+        // 关闭按钮
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                this.hideFormPaymentGuideModal();
+                this.cancelOrder(orderNo);
+            });
+        }
+        
+        // 取消支付按钮
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', () => {
+                this.hideFormPaymentGuideModal();
+                this.cancelOrder(orderNo);
+            });
+        }
+        
+        // 点击遮罩层
+        if (modalOverlay) {
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    this.hideFormPaymentGuideModal();
+                    this.cancelOrder(orderNo);
+                }
+            });
+        }
+    },
+    
+    // 隐藏表单支付引导模态框
+    hideFormPaymentGuideModal: function() {
+        const modal = document.getElementById('payment-form-guide-modal');
+        if (modal) {
+            modal.classList.remove('active');
+            
+            // 延迟移除DOM元素，以便动画完成
+            setTimeout(() => {
+                if (modal.parentNode) {
+                    modal.parentNode.removeChild(modal);
+                }
+            }, 300);
+        }
+    },
 };
 
 // 将RechargeManager对象挂载到全局window对象

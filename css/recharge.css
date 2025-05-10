@@ -3,7 +3,6 @@
     max-width: 900px;
     margin: 0 auto;
     padding: 0 20px;
-    will-change: transform; /* 优化滚动性能 */
 }
 
 .recharge-container {
@@ -37,15 +36,12 @@
     padding: 16px;
     text-align: center;
     cursor: pointer;
-    transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease; /* 明确指定过渡属性 */
     position: relative;
     overflow: hidden;
-    transform: translateZ(0); /* 触发硬件加速 */
 }
 
 .recharge-option:hover {
     background: var(--gray-hover);
-    transform: translateY(-2px);
 }
 
 .recharge-option.active {
@@ -62,7 +58,7 @@
 
 .recharge-option .scores {
     font-size: 0.9rem;
-    color: var(--text-secondary);
+    color: var(--text-primary);
 }
 
 .discount-tag {
@@ -70,11 +66,10 @@
     top: 0;
     right: 0;
     background: var(--primary);
-    color: white;
+    color: var(--text-primary);
     font-size: 0.7rem;
     padding: 2px 6px;
     border-radius: 0 0 0 8px;
-    transform: translateZ(0); /* 确保在自己的层上渲染 */
 }
 
 /* 自定义金额 */
@@ -89,7 +84,7 @@
 .custom-amount-hint {
     margin-top: 8px;
     font-size: 0.9rem;
-    color: var(--text-secondary);
+    color: var(--text-primary);
 }
 
 /* 支付方式选择 */
@@ -109,10 +104,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    transition: background-color 0.3s ease, border-color 0.3s ease; /* 明确过渡属性 */
     flex: 1;
     max-width: 200px;
-    transform: translateZ(0); /* 触发硬件加速 */
 }
 
 .payment-method:hover {
@@ -168,32 +161,22 @@
     font-weight: bold;
 }
 
-.summary-value {
-    color: var(--primary);
-}
-
 /* 充值按钮 */
 .recharge-btn {
     width: 100%;
     padding: 14px;
     background: var(--primary);
-    color: white;
+    color: #fff;
     border: none;
     border-radius: 12px;
     font-size: 1rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.3s ease; /* 明确过渡属性 */
-    transform: translateZ(0); /* 触发硬件加速 */
-}
-
-.recharge-btn:hover {
-    background: var(--primary-dark);
 }
 
 .recharge-btn:disabled {
     background: var(--gray);
-    color: var(--text-secondary);
+    color: var(--text-primary);
     cursor: not-allowed;
 }
 
@@ -255,7 +238,7 @@
 }
 
 .records-table th {
-    color: var(--text-secondary);
+    color: var(--text-primary);
     font-weight: 500;
     white-space: nowrap;
 }
@@ -266,7 +249,7 @@
 
 .empty-record td {
     text-align: center;
-    color: var(--text-secondary);
+    color: var(--text-primary);
     padding: 30px 0;
 }
 
@@ -317,8 +300,6 @@
     border: 1px solid var(--border-color);
     background: transparent;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    transform: translateZ(0); /* 触发硬件加速 */
 }
 
 .page-btn:hover {
@@ -328,7 +309,7 @@
 .page-btn.active {
     background: var(--primary);
     border-color: var(--primary);
-    color: white;
+    color: var(--text-primary);
 }
 
 /* 支付二维码模态框 */
@@ -340,7 +321,6 @@
     height: 100%;
     display: none;
     z-index: 1000;
-    will-change: opacity; /* 优化动画性能 */
 }
 
 .payment-qr-modal.active {
@@ -355,7 +335,6 @@
     height: 100%;
     background-color: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(5px);
-    transform: translateZ(0); /* 触发硬件加速 */
 }
 
 .modal-content {
@@ -391,7 +370,7 @@
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
-    color: var(--text-secondary);
+    color: var(--text-primary);
 }
 
 .modal-body {
@@ -421,13 +400,13 @@
 
 .qr-order-no, .qr-expiry {
     font-size: 0.9rem;
-    color: var(--text-secondary);
+    color: var(--text-primary);
     margin-bottom: 5px;
 }
 
 .payment-help {
     text-align: center;
-    color: var(--text-secondary);
+    color: var(--text-primary);
     font-size: 0.9rem;
 }
 
@@ -448,7 +427,7 @@
 }
 
 .payment-status {
-    color: var(--text-secondary);
+    color: var(--text-primary);
 }
 
 .payment-status.success {
@@ -461,11 +440,45 @@
     padding: 8px 16px;
     border-radius: 8px;
     cursor: pointer;
-    transition: background-color 0.3s ease;
 }
 
 .cancel-btn:hover {
     background: var(--gray-hover);
+}
+
+.payment-success-message {
+    margin-bottom: 0;
+}
+
+/* iframe支付容器样式 */
+.iframe-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+    width: 100%;
+    overflow: hidden;
+}
+
+#payment-iframe {
+    border: none;
+    background: #fff;
+    width: 300px;
+    height: 300px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .iframe-container {
+        padding: 0;
+    }
+    
+    #payment-iframe {
+        width: 100%;
+        max-width: 300px;
+    }
 }
 
 /* 响应式布局 */
@@ -487,22 +500,29 @@
         display: none;
     }
 }
+.payment-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    background-color: #0019d7;
+    color: var(--text-primary);
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 10px auto;
+    transition: all 0.3s ease;
+    width: 80%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
 
-/* 对于低性能设备优化 */
-@media (max-width: 600px) {
-    .recharge-option {
-        transition: none; /* 在低端设备上禁用过渡效果 */
-    }
-    
-    .payment-method {
-        transition: none;
-    }
-    
-    .recharge-btn {
-        transition: none;
-    }
-    
-    .page-btn {
-        transition: none;
-    }
+.payment-link:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transform: translateY(-2px);
+}
+
+.payment-link .link-icon {
+    margin-right: 8px;
+    font-size: 18px;
 }

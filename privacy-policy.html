@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>隐私政策 - 帧合智创</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="images/icons/favicon-16x16.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap">
+    <style>
+    /* 主题变量定义 */
+    :root[data-theme="dark"] {
+        --primary: #2D46B9;
+        --primary-light: #3D56C9;
+        --secondary: #00F5FF;
+        --dark: #121212;
+        --gray: #2A2A2A;
+        --light-gray: #3A3A3A;
+        --text: #FFFFFF;
+        --text-secondary: #CCCCCC;
+        --background: #121212;
+        --card-bg: #2A2A2A;
+        --border-color: rgba(255, 255, 255, 0.15);
+        --primary-rgb: 45, 70, 185;
+        --secondary-rgb: 0, 245, 255;
+    }
+
+    :root[data-theme="light"] {
+        --primary: #2D46B9;
+        --primary-light: #3D56C9;
+        --secondary: #0095AC;
+        --dark: #FFFFFF;
+        --gray: #F5F5F5;
+        --light-gray: #EEEEEE;
+        --text: #333333;
+        --text-secondary: #555555;
+        --background: #FFFFFF;
+        --card-bg: #F5F5F5;
+        --border-color: rgba(0, 0, 0, 0.1);
+        --primary-rgb: 45, 70, 185;
+        --secondary-rgb: 0, 181, 204;
+    }
+
+    /* 默认使用深色主题 */
+    :root {
+        color-scheme: dark;
+    }
+
+    /* 基础样式 */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        background-color: var(--background);
+        color: var(--text);
+        overflow-x: hidden;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    /* 容器 */
+    .container {
+        max-width: 1800px;
+        margin: 0 auto;
+        padding: 10px;
+        width: 100%;
+    }
+    
+    /* 政策页面特定样式 */
+    .policy-container {
+        max-width: 800px;
+        padding: 40px 20px;
+    }
+
+    .policy-header {
+        margin-bottom: 40px;
+        text-align: center;
+    }
+
+    .policy-header h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        color: var(--primary);
+    }
+
+    .updated-date {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .policy-section {
+        margin-bottom: 30px;
+    }
+
+    .policy-section h2 {
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+        color: var(--primary);
+    }
+
+    .policy-section p {
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+
+    .policy-section ul, .policy-section ol {
+        margin-left: 30px;
+        margin-bottom: 15px;
+    }
+
+    .policy-section li {
+        margin-bottom: 10px;
+        line-height: 1.6;
+    }
+    
+    /* 返回链接 */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 30px;
+        transition: all 0.3s ease;
+    }
+
+    .back-link svg {
+        margin-right: 8px;
+    }
+
+    .back-link:hover {
+        color: var(--secondary);
+    }
+    
+    /* 页脚 */
+    .site-footer {
+        background-color: var(--gray);
+        padding: 20px;
+        margin-top: auto;
+    }
+
+    .footer-content {
+        text-align: center;
+    }
+
+    .footer-links {
+        margin-top: 10px;
+    }
+
+    .footer-links a {
+        color: var(--text-secondary);
+        margin: 0 10px;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .footer-links a:hover {
+        color: var(--primary);
+    }
+    
+    /* 响应式调整 */
+    @media (max-width: 768px) {
+        .policy-container {
+            padding: 20px;
+        }
+        
+        .policy-header h1 {
+            font-size: 1.8rem;
+        }
+        
+        .policy-section h2 {
+            font-size: 1.3rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .policy-container {
+            padding: 15px;
+        }
+        
+        .policy-header h1 {
+            font-size: 1.6rem;
+        }
+        
+        .policy-section h2 {
+            font-size: 1.2rem;
+        }
+    }
+    </style>
+</head>
+<body>
+    <main class="container policy-container">
+        <a href="index.html" class="back-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5"></path>
+                <path d="M12 19l-7-7 7-7"></path>
+            </svg>
+            返回首页
+        </a>
+        
+        <header class="policy-header">
+            <h1>帧合智创隐私政策</h1>
+            <p class="updated-date">最后更新于：2025年5月10日</p>
+        </header>
+        
+        <section class="policy-section">
+            <h2>1. 引言</h2>
+            <p>灵帧科技有限公司尊重并致力于保护您的隐私。本隐私政策说明了我们在您使用帧合智创网站、应用程序和服务（统称为"服务"）时，如何收集、使用、存储和披露您的个人信息。</p>
+            <p>请仔细阅读本政策，以了解我们对您个人信息的处理方式。使用我们的服务，即表示您同意本政策中描述的做法。</p>
+        </section>
+
+        <section class="policy-section">
+            <h2>2. 我们收集的信息</h2>
+            <p>我们可能收集以下类型的信息：</p>
+            
+            <h3>2.1 您提供给我们的信息</h3>
+            <ul>
+                <li>账户信息：当您注册账户时，我们收集您的电话号码。</li>
+                <li>内容数据：您上传、创建或生成的内容，包括文本提示、视频和图像。</li>
+                <li>支付信息：当您购买积分或订阅我们的服务时，我们会收集必要的支付信息。请注意，支付处理由第三方支付处理商完成，我们不会存储您的完整支付卡详情。</li>
+                <li>通信数据：您与我们的客户支持团队沟通时提供的信息。</li>
+            </ul>
+            
+            <h3>2.2 自动收集的信息</h3>
+            <ul>
+                <li>使用数据：我们收集有关您如何使用我们服务的信息，如您访问的页面、您使用的功能以及您花费在平台上的时间。</li>
+                <li>设备信息：我们收集有关您用来访问我们服务的设备的信息，如设备类型、操作系统、浏览器类型、IP地址和设备标识符。</li>
+                <li>Cookie和类似技术：我们使用cookie和类似技术收集信息，如您的浏览活动和偏好设置。</li>
+            </ul>
+        </section>
+
+        <section class="policy-section">
+            <h2>3. 我们如何使用您的信息</h2>
+            <p>我们使用收集到的信息用于以下目的：</p>
+            <ul>
+                <li>提供、维护和改进我们的服务</li>
+                <li>处理并完成交易，管理您的账户</li>
+                <li>响应您的评论、问题和请求，并提供客户服务</li>
+                <li>保护、调查和阻止欺诈性、未经授权或非法活动</li>
+                <li>收集的内容数据只作为用户历史记录存储，不作为其它任何用途</li>
+            </ul>
+        </section>
+
+        <section class="policy-section">
+            <h2>4. 信息共享与披露</h2>
+            <p>我们不会出售您的个人信息。我们可能在以下情况下共享您的信息：</p>
+            
+            <h3>4.1 服务提供商</h3>
+            <p>我们可能与帮助我们提供服务的第三方服务提供商共享您的信息，如云存储提供商、支付处理商、分析服务提供商等。这些第三方仅能按照我们的指示访问和使用您的信息，并受适当的保密和安全措施约束。</p>
+            
+            <h3>4.2 法律要求</h3>
+            <p>如果我们善意地认为披露是法律要求的，如遵守传票、法院命令或其他法律程序，或者为了保护我们的权利、财产或安全，或者他人的权利、财产或安全，我们可能披露您的信息。</p>
+            
+            <h3>4.3 征得同意</h3>
+            <p>我们可能在征得您同意的情况下共享您的信息。</p>
+        </section>
+
+        <section class="policy-section">
+            <h2>5. 数据安全</h2>
+            <p>我们采取合理的措施保护您的信息免受丢失、盗窃、误用和未授权访问、披露、更改和破坏。这些措施包括物理、电子和程序性保障。但是，尽管我们努力保护您的个人信息，但我们不能保证或担保互联网传输的安全性，因此您的传输风险自负。</p>
+        </section>
+
+        <section class="policy-section">
+            <h2>6. 您的权利与选择</h2>
+            <p>根据您居住的地区，您可能享有以下一些权利：</p>
+            <ul>
+                <li>访问：您有权请求我们提供我们持有的关于您的个人信息的副本。</li>
+                <li>更正：您有权请求我们更正我们持有的关于您的任何不准确的个人信息。</li>
+                <li>删除：在某些情况下，您有权请求我们删除您的个人信息。</li>
+                <li>限制处理：在某些情况下，您有权限制我们处理您的个人信息。</li>
+                <li>数据可携性：在某些情况下，您有权以结构化、常用和机器可读的格式接收您的个人信息，或要求我们将这些信息传输给另一个控制者。</li>
+                <li>反对：在某些情况下，您有权反对我们处理您的个人信息。</li>
+            </ul>
+            <p>要行使这些权利，请使用下面提供的联系信息与我们联系。</p>
+        </section>
+
+        <section class="policy-section">
+            <h2>7. Cookie 政策</h2>
+            <p>我们使用cookie和类似技术来提供、保护和改进我们的服务。Cookie是放置在您设备上的小文本文件，允许我们识别您的浏览器或设备。我们使用cookie来记住您的偏好，了解您如何使用我们的服务，以及个性化您的体验。</p>
+            <p>您可以通过浏览器设置来控制和/或删除cookie。大多数浏览器允许您拒绝接受cookie，并删除已经存在的cookie。如果您选择拒绝cookie，您可能无法使用我们服务的某些功能。</p>
+        </section>
+
+        <section class="policy-section">
+            <h2>8. 儿童隐私</h2>
+            <p>我们的服务不面向16岁以下的儿童。我们不会故意收集16岁以下儿童的个人信息。如果您是父母或监护人，并认为您的孩子向我们提供了个人信息，请联系我们，我们将采取措施删除此类信息。</p>
+        </section>
+
+        <section class="policy-section">
+            <h2>9. 第三方链接与服务</h2>
+            <p>我们的服务可能包含指向第三方网站、服务或应用程序的链接。我们对这些第三方的隐私政策或内容没有控制权，也不承担责任。我们建议您查看您访问的任何第三方网站的隐私政策。</p>
+        </section>
+
+        <section class="policy-section">
+            <h2>10. 政策变更</h2>
+            <p>我们可能会不时修改本隐私政策。如果我们做出重大更改，我们会通过在我们的网站上发布更新后的政策或通过其他方式通知您。继续使用我们的服务即表示您接受更新后的政策。</p>
+        </section>
+
+        <section class="policy-section">
+            <h2>11. 联系我们</h2>
+            <p>如果您对本隐私政策有任何问题、意见或请求，请联系我们：</p>
+            <p>邮箱：support@lynkframe.com</p>
+        </section>
+    </main>
+
+<script>
+    // 主题管理
+    const ThemeManager = {
+        // 初始化主题
+        init() {
+            // 获取保存的主题
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            this.setTheme(savedTheme);
+            
+            // 监听系统主题变化
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                const newTheme = e.matches ? 'dark' : 'light';
+                this.setTheme(newTheme);
+            });
+        },
+        
+        // 设置主题
+        setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+    };
+
+    // 初始化主题
+    document.addEventListener('DOMContentLoaded', () => {
+        ThemeManager.init();
+    });
+    </script>
+</body>
+</html>
