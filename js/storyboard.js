@@ -104,6 +104,7 @@ const StoryboardMaker = {
         this.frames = [];
         this.isGenerating = false;
         this.progress = 0;
+        this.errorMessage = null;
         
         // 渲染初始界面
         this.renderStoryboardUI();
@@ -245,7 +246,8 @@ const StoryboardMaker = {
                         this.completeGeneration();
                     } else if (data.type === 'error') {
                         // 处理错误
-                        toast.error(data.message || '生成分镜时出错');
+                        this.errorMessage = data.message
+                        // toast.error(data.message || '生成分镜时出错');
                         this.completeGeneration();
                     }
                 } catch (e) {
@@ -256,6 +258,7 @@ const StoryboardMaker = {
             // 处理连接错误
             this.sseSource.onerror = (error) => {
                 console.error('SSE连接错误:', error);
+                this.errorMessage = '连接服务器失败，请检查网络连接后重试';
                 toast.error('连接服务器失败，请刷新重试');
                 this.completeGeneration();
             };
@@ -326,7 +329,7 @@ const StoryboardMaker = {
                             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
                         </svg>
                         <div class="empty-state-text">生成分镜失败</div>
-                        <div class="empty-state-subtext">请检查您的输入内容或稍后重试</div>
+                        <div class="empty-state-subtext">${this.errorMessage || '请检查您的输入内容或稍后重试'}</div>
                     </div>
                 `;
             }
@@ -384,6 +387,39 @@ const StoryboardMaker = {
                 framesContainer.appendChild(frameElement);
             }
         }
+        // 更新积分消耗显示
+        this.updateCreditConsumption();
+    },
+    // 更新积分消耗显示
+    updateCreditConsumption: function() {
+        const creditCost = this.frames.length * 50; // 每个分镜消耗50积分
+        const generateVideoBtn = document.getElementById('generate-video-btn');
+        const existingCreditInfo = document.querySelector('.credit-consumption');
+        
+        if (generateVideoBtn) {
+            // 如果已存在积分信息，则更新内容；否则创建新元素
+            if (existingCreditInfo) {
+                existingCreditInfo.innerHTML = this.getCreditConsumptionHTML(creditCost);
+            } else {
+                const creditInfo = document.createElement('div');
+                creditInfo.className = 'credit-consumption';
+                creditInfo.innerHTML = this.getCreditConsumptionHTML(creditCost);
+                
+                // 插入到生成视频按钮前面
+                generateVideoBtn.parentNode.insertBefore(creditInfo, generateVideoBtn);
+            }
+        }
+    },
+    // 获取积分消耗HTML
+    getCreditConsumptionHTML: function(creditCost) {
+        return `
+            <div class="credit-info">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/>
+                </svg>
+                生成视频预计消耗 <span class="credit-amount">${creditCost}</span> 积分
+            </div>
+        `;
     },
     
     // 创建分镜元素
@@ -984,12 +1020,17 @@ const StoryboardMaker = {
     
     // 生成最终视频
     generateVideo: async function() {
+        const generateVideoBtn = document.getElementById('generate-video-btn');
+        if (generateVideoBtn) {
+            generateVideoBtn.disabled = true;
+        }
         // 检查是否有未保存的更改并自动保存
         this.checkUnsavedChanges();
         
         // 检查是否有分镜
         if (this.frames.length === 0) {
             toast.warning('请先生成或添加分镜');
+            generateVideoBtn.disabled = false;
             return;
         }
         
@@ -1032,7 +1073,7 @@ const StoryboardMaker = {
                     }
                 }, 500);
             }
-            
+            generateVideoBtn.disabled = false;
             return;
         }
         
@@ -1041,6 +1082,7 @@ const StoryboardMaker = {
             // 如果没有设置标题，提示用户并打开配置面板
             toast.warning('请先设置视频标题和配置');
             this.showVideoConfig();
+            generateVideoBtn.disabled = false;
             return;
         }
         
@@ -1109,6 +1151,8 @@ const StoryboardMaker = {
             console.error('生成视频失败:', error);
             toast.error('视频生成请求失败，请稍后重试');
         }
+        generateVideoBtn.disabled = false;
+
     },
     
     // 在切换到另一个分镜编辑前检查是否有未保存的更改
@@ -1354,7 +1398,10 @@ const StoryboardMaker = {
                 // 重新渲染所有分镜以更新编号
                 this.renderFrames();
             }, 300);
+            
         }
+        // 更新积分消耗显示
+        this.updateCreditConsumption();
     },
     
     // 显示编辑工具栏

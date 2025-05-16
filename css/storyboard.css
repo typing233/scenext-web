@@ -1086,3 +1086,46 @@
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
+/* 积分消耗样式 */
+.credit-consumption {
+    margin-right: 12px;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.credit-info {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    background-color: rgba(0, 0, 0, 0.05);
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.credit-info svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    fill: var(--accent-color);
+}
+.credit-info svg {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    fill: var(--accent-color);
+}
+
+.credit-amount {
+    font-weight: 600;
+    color: var(--accent-color);
+    margin: 0 3px;
+}
+
+.storyboard-footer {
+    display: flex;
+    align-items: center;
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
