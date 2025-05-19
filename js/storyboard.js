@@ -96,9 +96,8 @@ const StoryboardMaker = {
         });
         return allRoles;
     },
-    
-    // 初始化
-    init: function(prompt) {
+      // 初始化
+    init: async function(prompt) {
         // 设置用户输入的提示内容
         this.prompt = prompt;
         this.frames = [];
@@ -110,7 +109,7 @@ const StoryboardMaker = {
         this.renderStoryboardUI();
         
         // 开始生成分镜
-        this.startGeneration();
+        await this.startGeneration();
         
         // 绑定事件监听
         this.bindEvents();
@@ -205,10 +204,10 @@ const StoryboardMaker = {
         // 插入到内容容器
         contentContainer.innerHTML = storyboardHTML;
     },
-    
-    // 开始生成分镜
-    startGeneration: function() {
+      // 开始生成分镜
+    startGeneration: async function() {
         if (!this.prompt || this.isGenerating) return;
+        
         
         this.isGenerating = true;
         this.updateGeneratingStatus(true);
@@ -392,7 +391,7 @@ const StoryboardMaker = {
     },
     // 更新积分消耗显示
     updateCreditConsumption: function() {
-        const creditCost = this.frames.length * 50; // 每个分镜消耗50积分
+        const creditCost = this.frames.length * 10; // 每个分镜消耗10积分
         const generateVideoBtn = document.getElementById('generate-video-btn');
         const existingCreditInfo = document.querySelector('.credit-consumption');
         
@@ -994,9 +993,14 @@ const StoryboardMaker = {
             configStatus.innerHTML = '未配置';
         }
     },
-    
-    // 添加新的空白分镜
-    addNewFrame: function() {
+      // 添加新的空白分镜
+    addNewFrame: async function() {
+        // 检查积分是否足够
+        const creditResult = await this.checkCredit();
+        if (!creditResult) {
+            return;
+        }
+        
         // 检查是否有未保存的更改
         this.checkUnsavedChanges();
         
@@ -1017,13 +1021,20 @@ const StoryboardMaker = {
             this.editFrame(newFrame.id);
         }, 100);
     },
-    
-    // 生成最终视频
+      // 生成最终视频
     generateVideo: async function() {
         const generateVideoBtn = document.getElementById('generate-video-btn');
         if (generateVideoBtn) {
             generateVideoBtn.disabled = true;
         }
+        
+        // 检查积分是否足够
+        const creditResult = await this.checkCredit();
+        if (!creditResult) {
+            generateVideoBtn.disabled = false;
+            return;
+        }
+        
         // 检查是否有未保存的更改并自动保存
         this.checkUnsavedChanges();
         
@@ -1082,6 +1093,13 @@ const StoryboardMaker = {
             // 如果没有设置标题，提示用户并打开配置面板
             toast.warning('请先设置视频标题和配置');
             this.showVideoConfig();
+            generateVideoBtn.disabled = false;
+            return;
+        }
+        
+        // 检查用户积分是否足够
+        const hasEnoughCredit = await this.checkCredit();
+        if (!hasEnoughCredit) {
             generateVideoBtn.disabled = false;
             return;
         }
@@ -1150,9 +1168,48 @@ const StoryboardMaker = {
         } catch (error) {
             console.error('生成视频失败:', error);
             toast.error('视频生成请求失败，请稍后重试');
+            generateVideoBtn.disabled = false;
         }
-        generateVideoBtn.disabled = false;
-
+        
+    },
+    
+    // 检查用户积分是否足够
+    checkCredit: async function() {
+        try {
+            // 获取当前用户
+            const user = await Auth.getCurrentUser();
+            if (!user) {
+                toast.error('用户未登录');
+                return false;
+            }
+            
+            // 获取用户积分
+            const { data, error } = await supabase
+                .from('scores')
+                .select('balance')
+                .eq('user_id', user.id)
+                .order('created_at', { ascending: false })
+                .limit(1);
+                
+            if (error) throw error;
+            
+            if (data && data.length > 0) {
+                const balance = data[0].balance;
+                // 如果积分小于0，显示提示
+                if (balance < 0) {
+                    toast.warning('您的积分不足，请充值后再试');
+                    return false;
+                }
+                return true;
+            } else {
+                toast.warning('未找到积分信息，请稍后再试');
+                return false;
+            }
+        } catch (error) {
+            console.error('检查积分失败:', error);
+            toast.error('检查积分失败，请稍后再试');
+            return false;
+        }
     },
     
     // 在切换到另一个分镜编辑前检查是否有未保存的更改
