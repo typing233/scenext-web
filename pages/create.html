@@ -1,14 +1,44 @@
 <div class="content">
     <div class="create-section">
         <h1 class="page-title">帧合智创</h1>
-        <p class="page-subtitle">您尽管提需求，我们交付视频！</p>
-        <div class="input-container">
-            <textarea class="input-field" id="video-prompt" placeholder="描述您想要的视频，例如：'讲解一下勾股定理'"></textarea>
+        <p class="page-subtitle">一键生成讲解视频</p>
+        
+        <div class="dual-input-container">
+            <!-- 题目/问题输入区域 -->
+            <div class="input-wrapper">
+                <h3 class="input-title">问题/题目</h3>
+                <div class="input-container">
+                    <textarea class="input-field" id="question-input" placeholder="请输入您想要讲解的问题或题目，例如：'讲解一下傅里叶级数'"></textarea>
+                    <div class="image-upload-area">
+                        <label for="question-image" class="upload-label">
+                            <img src="..\images\icons\image-square-svgrepo-com.svg" alt="播放" width="24" height="24">
+                            添加图片
+                        </label>
+                        <input type="file" id="question-image" class="image-input" accept="image/*" multiple>
+                    </div>
+                    <div class="image-preview" id="question-image-preview"></div>
+                </div>
+            </div>
+            
+            <!-- 参考答案输入区域 -->
+            <div class="input-wrapper">
+                <h3 class="input-title">参考答案 <span class="optional-tag">可选</span></h3>
+                <div class="input-container">
+                    <textarea class="input-field" id="answer-input" placeholder="请输入该问题的参考答案或解题思路（可选）"></textarea>
+                    <div class="image-upload-area">
+                        <label for="answer-image" class="upload-label">
+                            <img src="..\images\icons\image-square-svgrepo-com.svg" alt="播放" width="24" height="24">
+                            添加图片
+                        </label>
+                        <input type="file" id="answer-image" class="image-input" accept="image/*" multiple>
+                    </div>
+                    <div class="image-preview" id="answer-image-preview"></div>
+                </div>
+            </div>
         </div>
+        
         <button class="create-btn" id="create-video-btn">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM10 16.5V7.5L16 12L10 16.5Z" fill="white"/>
-            </svg>
+            <img src="..\images\icons\video-svgrepo-com.svg" alt="播放" width="24" height="24">
             生成视频
         </button>
     </div>

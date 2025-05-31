@@ -1,17 +1,4 @@
 // 分镜制作功能模块
-// 直接从localStorage中获取设置
-let videoQuality = 'm'; // 默认值
-try {
-  const savedSettings = localStorage.getItem('userSettings');
-  if (savedSettings) {
-    const settings = JSON.parse(savedSettings);
-    if (settings.videoQuality) {
-      videoQuality = settings.videoQuality;
-    }
-  }
-} catch (error) {
-  console.error('读取视频清晰度设置失败:', error);
-}
 const StoryboardMaker = {
     // 状态变量
     prompt: '',               // 用户输入的提示内容
@@ -32,7 +19,7 @@ const StoryboardMaker = {
         backgroundColor: '#000000', // 视频背景色
         aspectRatio: '16:9',  // 视频比例
         dimension: '2D',      // 视频维度 (2D 或 3D)
-        quality: videoQuality
+        quality: 'm' // 实际应该从local存储获取
     },
     
     // 视频比例选项
@@ -97,9 +84,22 @@ const StoryboardMaker = {
         return allRoles;
     },
       // 初始化
-    init: async function(prompt) {
-        // 设置用户输入的提示内容
-        this.prompt = prompt;
+    init: async function(data) {
+        // 设置用户输入的数据
+        if (typeof data === 'string') {
+            // 向后兼容，处理旧版本的字符串输入
+            this.prompt = data;
+        } else {
+            // 新版本的对象输入
+            this.promptData = data;
+            // 为后端准备prompt字符串（用于向后兼容）
+            let promptText = data.question;
+            if (data.answer) {
+                promptText += "\n参考答案：" + data.answer;
+            }
+            this.prompt = promptText;
+        }
+        
         this.frames = [];
         this.isGenerating = false;
         this.progress = 0;
@@ -208,7 +208,6 @@ const StoryboardMaker = {
     startGeneration: async function() {
         if (!this.prompt || this.isGenerating) return;
         
-        
         this.isGenerating = true;
         this.updateGeneratingStatus(true);
         
@@ -221,13 +220,46 @@ const StoryboardMaker = {
             statusBadge.className = 'status-badge generating';
         }
         
-        // 创建EventSource连接后端SSE流
         try {
-      
             const apiEndpoint = 'https://api.scenext.cn/generate-storyboard';
-            this.sseSource = new EventSource(`${apiEndpoint}?prompt=${encodeURIComponent(this.prompt)}&token=${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`);
             
-            // 处理分镜数据流
+            // 判断是否有图片数据
+            const hasImages = this.promptData && (
+                (this.promptData.questionImages && this.promptData.questionImages.length > 0) ||
+                (this.promptData.answerImages && this.promptData.answerImages.length > 0)
+            );
+            
+            if (hasImages) {
+                // 如果有图片，使用POST方法发送所有数据
+                console.log('使用POST方法发送带图片的请求');
+                
+                
+                // 建立SSE连接
+                this.sseSource = new EventSource(`${apiEndpoint}?prompt=${encodeURIComponent(this.prompt)}&hasImages=true&token=${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`);
+                // 发送POST请求
+                fetch(apiEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`
+                    },
+                    body: JSON.stringify({
+                        question: this.promptData.question,
+                        answer: this.promptData.answer || '',
+                        questionImages: this.promptData.questionImages || [],
+                        answerImages: this.promptData.answerImages || []
+                    })
+                }).catch(error => {
+                    console.error('发送图片数据失败:', error);
+                    this.handleError('发送图片数据失败，请重试');
+                });
+            } else {
+                // 如果没有图片，使用普通的SSE连接
+                console.log('使用GET方法发送普通请求');
+                this.sseSource = new EventSource(`${apiEndpoint}?prompt=${encodeURIComponent(this.prompt)}&token=${JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''}`);
+            }
+            
+            // 处理SSE事件
             this.sseSource.onmessage = (event) => {
                 try {
                     const data = JSON.parse(event.data);
@@ -245,26 +277,30 @@ const StoryboardMaker = {
                         this.completeGeneration();
                     } else if (data.type === 'error') {
                         // 处理错误
-                        this.errorMessage = data.message
-                        // toast.error(data.message || '生成分镜时出错');
+                        this.errorMessage = data.message;
                         this.completeGeneration();
                     }
-                } catch (e) {
-                    console.error('解析分镜数据失败:', e);
+                } catch (error) {
+                    console.error('解析SSE数据失败:', error);
                 }
             };
             
-            // 处理连接错误
+            // 添加错误处理
             this.sseSource.onerror = (error) => {
                 console.error('SSE连接错误:', error);
-                this.errorMessage = '连接服务器失败，请检查网络连接后重试';
-                toast.error('连接服务器失败，请刷新重试');
-                this.completeGeneration();
+                this.handleError('连接服务器失败，请检查网络或稍后重试');
             };
-            
         } catch (error) {
-            console.error('创建SSE连接失败:', error);
+            console.error('启动生成过程失败:', error);
+            this.handleError('启动生成过程失败，请重试');
         }
+    },
+    
+    // 处理错误
+    handleError: function(message) {
+        toast.error(message || '生成分镜时出错');
+        this.errorMessage = message;
+        this.completeGeneration();
     },
     
     // 添加一个分镜
@@ -1097,12 +1133,7 @@ const StoryboardMaker = {
             return;
         }
         
-        // 检查用户积分是否足够
-        const hasEnoughCredit = await this.checkCredit();
-        if (!hasEnoughCredit) {
-            generateVideoBtn.disabled = false;
-            return;
-        }
+        
         
         // 准备发送的数据
         const videoData = {
