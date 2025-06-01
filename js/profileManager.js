@@ -33,13 +33,18 @@ const ProfileManager = {
         if (window.UserSettings) {
             UserSettings.initSettingsUI();
         }
-        
-        // 绑定退出登录事件
+          // 绑定退出登录事件
         const logoutBtn = document.getElementById('logout-btn');
         if (logoutBtn) {
             logoutBtn.addEventListener('click', () => {
                 app.handleLogout();
             });
+        }
+        
+        
+        // 初始化API KEY管理功能
+        if (window.ApiKeyManager) {
+            ApiKeyManager.init();
         }
         
         // 延迟初始化手机号更换模态框事件，确保DOM已完全加载

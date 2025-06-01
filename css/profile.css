@@ -460,3 +460,349 @@
         transform-origin: left top;
     }
 }
+
+/* API KEY管理按钮样式 */
+.api-key-btn {
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(var(--primary-rgb), 0.2);
+}
+
+.api-key-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(var(--primary-rgb), 0.3);
+}
+
+/* API KEY管理模态框 */
+.api-key-modal, .create-api-key-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    z-index: 1000;
+}
+
+.api-key-modal.active, .create-api-key-modal.active {
+    display: block;
+}
+
+.api-key-modal .modal-content {
+    width: 90%;
+    max-width: 600px;
+}
+
+/* API KEY列表样式 */
+.api-key-list {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+}
+
+.api-key-item {
+    background: var(--gray);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-left: 4px solid var(--primary);
+    transition: all 0.3s ease;
+}
+
+.api-key-item:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.api-key-item.expired {
+    border-left-color: #ff9800;
+    opacity: 0.8;
+}
+
+.api-key-item.inactive {
+    border-left-color: #f44336;
+    opacity: 0.6;
+}
+
+/* 过期警告样式 */
+.expiry-warning {
+    background: #fff3cd;
+    color: #856404;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+    border: 1px solid #ffeaa7;
+}
+
+[data-theme="dark"] .expiry-warning {
+    background: #3d2914;
+    color: #ffeaa7;
+    border-color: #5d4e37;
+}
+
+.api-key-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.api-key-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text);
+}
+
+.api-key-status {
+    display: flex;
+    gap: 10px;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.status-active {
+    background: #e8f5e8;
+    color: #2e7d32;
+}
+
+.status-expired {
+    background: #ffeaa7;
+    color: #d68910;
+}
+
+.status-inactive {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.api-key-info {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+
+.api-key-value {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.api-key-masked {
+    font-family: monospace;
+    background: var(--background);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    flex: 1;
+    font-size: 0.9rem;
+}
+
+.api-key-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.action-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.edit-btn {
+    background: var(--primary);
+    color: white;
+}
+
+.delete-btn {
+    background: #ff5252;
+    color: white;
+}
+
+.toggle-btn {
+    background: var(--secondary);
+    color: white;
+}
+
+.action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.copy-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.copy-btn:hover {
+    background: var(--secondary);
+}
+
+.copy-btn.copied {
+    background: #4caf50;
+}
+
+/* 创建API KEY按钮 */
+.create-api-key-btn {
+    width: 100%;
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(var(--primary-rgb), 0.2);
+}
+
+.create-api-key-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(var(--primary-rgb), 0.3);
+}
+
+/* API KEY显示区域 */
+.api-key-display {
+    background: var(--gray);
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.api-key-display label {
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.api-key-warning {
+    font-size: 0.8rem;
+    color: #ff5722;
+    margin-top: 10px;
+    font-style: italic;
+}
+
+/* 空状态样式 */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+}
+
+.empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+.empty-state-text {
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.empty-state-subtext {
+    font-size: 0.9rem;
+}
+
+/* 加载状态样式 */
+.loading-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+.loading-state::after {
+    content: '...';
+    animation: loading-dots 1.5s infinite;
+}
+
+@keyframes loading-dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+/* 错误状态样式 */
+.error-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+}
+
+.error-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+.error-text {
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+    color: #ff5722;
+}
+
+.error-subtext {
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+.retry-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.retry-btn:hover {
+    background: var(--secondary);
+    transform: translateY(-1px);
+}
+
+/* API KEY响应式设计 */
+@media (max-width: 768px) {
+    .api-key-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .api-key-actions {
+        justify-content: flex-start;
+    }
+    
+    .api-key-value {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .copy-btn {
+        align-self: flex-start;
+    }
+}

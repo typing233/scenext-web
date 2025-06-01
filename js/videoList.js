@@ -1,5 +1,11 @@
 // videoList.js - 视频列表管理功能
 const VideoList = {
+    currentPage: 0,
+    pageSize: 12,
+    currentFilter: 'all',
+    isLoading: false,
+    hasMore: true,
+    
     // 初始化列表页面
     init: function() {
         // 获取容器元素
@@ -42,9 +48,10 @@ const VideoList = {
                 // 更新活动状态
                 filterBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                
-                // 根据过滤条件获取视频列表
+                  // 根据过滤条件获取视频列表
                 const filter = btn.dataset.filter;
+                this.resetList();
+                this.currentFilter = filter;
                 this.fetchVideosList(filter);
             });
         });
@@ -56,31 +63,83 @@ const VideoList = {
                 app.loadPage('create');
             });
         }
-        
-        // 初始获取全部视频
+          // 初始获取全部视频
+        this.resetList();
+        this.currentFilter = 'all';
         this.fetchVideosList('all');
+        
+        // 绑定滚动事件实现懒加载
+        this.bindScrollEvent();
     },
     
-    // 获取视频列表数据
-    fetchVideosList: async function(filter) {
+    // 重置列表状态
+    resetList: function() {
+        this.currentPage = 0;
+        this.hasMore = true;
+        this.isLoading = false;
+        const listContainer = document.getElementById('video-list-container');
+        if (listContainer) {
+            listContainer.innerHTML = '';
+        }
+    },
+    
+    // 绑定滚动事件
+    bindScrollEvent: function() {
+        window.addEventListener('scroll', () => {
+            if (this.isLoading || !this.hasMore) return;
+            
+            const scrollHeight = document.documentElement.scrollHeight;
+            const scrollTop = document.documentElement.scrollTop;
+            const clientHeight = document.documentElement.clientHeight;
+            
+            // 当滚动到距离底部200px时加载更多
+            if (scrollTop + clientHeight >= scrollHeight - 200) {
+                this.loadMore();
+            }
+        });
+    },
+    
+    // 加载更多数据
+    loadMore: function() {
+        if (this.isLoading || !this.hasMore) return;
+        this.currentPage++;
+        this.fetchVideosList(this.currentFilter, true);
+    },
+      // 获取视频列表数据
+    fetchVideosList: async function(filter, append = false) {
         // 如果用户未登录，不执行获取操作
         if (!window.app || !window.app.isLoggedIn) {
             return;
         }
         
+        // 防止重复加载
+        if (this.isLoading) return;
+        this.isLoading = true;
+        
         const listContainer = document.getElementById('video-list-container');
         const emptyState = document.querySelector('.list-empty');
         
-        // 显示加载中状态
-        listContainer.innerHTML = `
-            <div class="list-loading">
-                <div class="loader"></div>
-                <p>正在加载视频列表...</p>
-            </div>
-        `;
-        listContainer.style.display = 'flex'; // 加载时使用flex布局居中显示加载信息
-        listContainer.style.justifyContent = 'center';
-        emptyState.style.display = 'none';
+        // 如果不是追加模式，显示加载中状态
+        if (!append) {
+            listContainer.innerHTML = `
+                <div class="list-loading">
+                    <div class="loader"></div>
+                    <p>正在加载视频列表...</p>
+                </div>
+            `;
+            listContainer.style.display = 'flex';
+            listContainer.style.justifyContent = 'center';
+            emptyState.style.display = 'none';
+        } else {
+            // 追加模式，添加加载更多指示器
+            const loadingMore = document.createElement('div');
+            loadingMore.className = 'loading-more';
+            loadingMore.innerHTML = `
+                <div class="loader-small"></div>
+                <span>加载更多...</span>
+            `;
+            listContainer.appendChild(loadingMore);
+        }
         
         try {
             // 构建查询条件
@@ -94,19 +153,41 @@ const VideoList = {
             } else if (filter === 'failed') {
                 query = query.eq('state', 0); // 失败
             }
-            
-            // 排序：生成中的排在前面，然后是按创建时间降序
+              // 排序：生成中的排在前面，然后是按创建时间降序
             query = query.order('state', { ascending: false }).order('created_at', { ascending: false });
+            
+            // 添加分页
+            const from = this.currentPage * this.pageSize;
+            const to = from + this.pageSize - 1;
+            query = query.range(from, to);
             
             // 执行查询
             const { data, error } = await query;
+              if (error) throw error;
             
-            if (error) throw error;
+            // 检查是否还有更多数据
+            this.hasMore = data && data.length === this.pageSize;
             
-            // 如果没有数据，显示空状态
-            if (!data || data.length === 0) {
+            // 移除加载指示器
+            if (append) {
+                const loadingMore = listContainer.querySelector('.loading-more');
+                if (loadingMore) {
+                    loadingMore.remove();
+                }
+            }
+            
+            // 如果是第一页且没有数据，显示空状态
+            if ((!data || data.length === 0) && this.currentPage === 0) {
                 listContainer.innerHTML = '';
+                listContainer.style.display = 'flex';
                 emptyState.style.display = 'flex';
+                this.isLoading = false;
+                return;
+            }
+            
+            // 如果没有更多数据，直接返回
+            if (!data || data.length === 0) {
+                this.isLoading = false;
                 return;
             }
             
@@ -177,27 +258,48 @@ const VideoList = {
                             </div>
                         </div>
                     </div>
-                `;
-            });
+                `;            });
             
             // 更新列表内容
-            listContainer.innerHTML = html;
+            if (append) {
+                // 追加模式：将新内容添加到现有内容后面
+                listContainer.insertAdjacentHTML('beforeend', html);
+            } else {
+                // 替换模式：替换所有内容
+                listContainer.innerHTML = html;
+            }
+            
             // 恢复网格布局
             listContainer.style.display = 'grid';
             listContainer.style.gridTemplateColumns = 'repeat(auto-fill, minmax(300px, 1fr))';
             listContainer.style.justifyContent = 'initial';
             emptyState.style.display = 'none';
             
+            this.isLoading = false;
+            
         } catch (error) {
             console.error('获取视频列表失败:', error);
-            listContainer.innerHTML = `
-                <div class="list-error">
-                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-                    </svg>
-                    <p>加载失败，请刷新重试</p>
-                </div>
-            `;
+            
+            // 移除加载指示器
+            if (append) {
+                const loadingMore = listContainer.querySelector('.loading-more');
+                if (loadingMore) {
+                    loadingMore.remove();
+                }
+            }
+            
+            if (!append) {
+                listContainer.innerHTML = `
+                    <div class="list-error">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                        </svg>
+                        <p>加载失败，请刷新重试</p>
+                    </div>
+                `;
+            }
+            
+            this.isLoading = false;
         }
     },
     

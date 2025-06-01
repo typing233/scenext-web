@@ -342,7 +342,7 @@ const CreatePage = {
             answerImages: this.answerImages.map(img => img.url),
             quality: videoQuality
         };
-        console.log(requestData.questionImages)
+       
         try {
             // 上传到supabase，并获取返回的task_id和user_id
             const { data, error } = await supabase
