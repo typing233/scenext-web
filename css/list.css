@@ -277,3 +277,130 @@
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
+
+/* 分页控件样式 */
+.pagination-container {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.pagination-info {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pagination-btn {
+    min-width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color, #e0e0e0);
+    background: var(--background, white);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+}
+
+.pagination-btn:hover:not(:disabled) {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.pagination-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    background: var(--gray, #f5f5f5) !important;
+    color: var(--text-secondary) !important;
+    transform: none !important;
+}
+
+.pagination-btn:not(:disabled) {
+    background: var(--background, white);
+    color: var(--text-primary);
+}
+
+.pagination-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.pagination-numbers {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 10px;
+}
+
+.pagination-number {
+    min-width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color, #e0e0e0);
+    background: var(--background, white);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.pagination-number:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.pagination-number.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    font-weight: 600;
+}
+
+.pagination-ellipsis {
+    padding: 0 8px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* 响应式分页 */
+@media (max-width: 768px) {
+    .pagination-container {
+        margin-top: 30px;
+    }
+    
+    .pagination-controls {
+        gap: 4px;
+    }
+    
+    .pagination-btn,
+    .pagination-number {
+        min-width: 36px;
+        height: 36px;
+    }
+    
+    .pagination-numbers {
+        margin: 0 6px;
+    }
+    
+    .pagination-info {
+        font-size: 0.8rem;
+    }
+}
