@@ -22,13 +22,15 @@ const CreatePage = {
         if (createBtn) {
             createBtn.addEventListener('click', this.handleCreateVideo.bind(this));
         }
-        
-        // 初始化图片上传
+          // 初始化图片上传
         this.initImageUpload('question-image', 'question-image-preview', this.questionImages, 'question-input');
         this.initImageUpload('answer-image', 'answer-image-preview', this.answerImages, 'answer-input');
         
         // 初始化拖放功能
         this.initDragAndDrop();
+        
+        // 初始化粘贴功能
+        this.initPasteImage();
     },
     
     // 初始化图片上传
@@ -98,8 +100,101 @@ const CreatePage = {
             const files = e.dataTransfer.files;
             if (files && files.length > 0) {
                 this.handleImageFiles(files, previewContainer, imagesArray);
-            }
+            }        });
+    },
+      // 初始化粘贴图片功能
+    initPasteImage: function() {
+        const questionTextarea = document.getElementById('question-input');
+        const answerTextarea = document.getElementById('answer-input');
+        
+        // 为问题输入框添加粘贴事件
+        if (questionTextarea) {
+            this.addPasteHandler(questionTextarea, this.questionImages, 'question-image-preview');
+        }
+        
+        // 为答案输入框添加粘贴事件
+        if (answerTextarea) {
+            this.addPasteHandler(answerTextarea, this.answerImages, 'answer-image-preview');
+        }
+    },
+      // 为输入框添加粘贴处理器
+    addPasteHandler: function(textarea, imagesArray, previewId) {
+        textarea.addEventListener('paste', (e) => {
+            this.handlePaste(e, imagesArray, previewId);
         });
+        
+        // 添加粘贴提示
+        const container = textarea.closest('.input-container');
+        if (container) {
+            const pasteTip = document.createElement('div');
+            pasteTip.className = 'paste-tip';
+            pasteTip.textContent = '支持 Ctrl+V 粘贴图片、拖拽上传';
+            pasteTip.style.display = 'none';
+            container.appendChild(pasteTip);
+            
+            // 当输入框获得焦点时显示提示
+            textarea.addEventListener('focus', () => {
+                pasteTip.style.display = 'block';
+            });
+            
+            // 当输入框失去焦点时隐藏提示
+            textarea.addEventListener('blur', () => {
+                setTimeout(() => {
+                    pasteTip.style.display = 'none';
+                }, 2000);
+            });
+        }
+        
+        // 更新placeholder文本
+        const placeholder = textarea.getAttribute('placeholder');
+        if (placeholder && !placeholder.includes('Ctrl+V')) {
+            textarea.setAttribute('placeholder', placeholder + '（支持Ctrl+V粘贴图片）');
+        }
+    },
+      // 处理粘贴事件
+    handlePaste: function(e, imagesArray, previewId) {
+        const clipboardData = e.clipboardData || window.clipboardData;
+        if (!clipboardData) return;
+        
+        const items = clipboardData.items;
+        if (!items) return;
+        
+        let hasImages = false;
+        const imageFiles = [];
+        
+        // 遍历剪贴板项目
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            
+            // 检查是否为图片
+            if (item.type.indexOf('image') !== -1) {
+                hasImages = true;
+                const file = item.getAsFile();
+                if (file) {
+                    imageFiles.push(file);
+                }
+            }
+        }
+        
+        // 如果有图片，处理图片粘贴
+        if (hasImages && imageFiles.length > 0) {
+            e.preventDefault(); // 阻止默认的粘贴行为
+            
+            // 添加视觉反馈
+            const activeElement = document.activeElement;
+            if (activeElement && activeElement.classList.contains('input-field')) {
+                activeElement.classList.add('paste-success');
+                setTimeout(() => {
+                    activeElement.classList.remove('paste-success');
+                }, 500);
+            }
+            
+            const previewContainer = document.getElementById(previewId);
+            if (previewContainer) {
+                this.handleImageFiles(imageFiles, previewContainer, imagesArray);
+                toast.success(`已粘贴 ${imageFiles.length} 张图片`);
+            }
+        }
     },
     
     // 处理图片文件
@@ -160,11 +255,17 @@ const CreatePage = {
         // 创建预览
         const previewItem = document.createElement('div');
         previewItem.className = 'preview-item';
-        
-        const image = document.createElement('img');
+          const image = document.createElement('img');
         image.src = imageUrl;
         image.alt = file.name;
         image.title = file.name;
+        
+        // 添加点击预览功能
+        image.style.cursor = 'pointer';
+        image.addEventListener('click', (e) => {
+            e.stopPropagation(); // 防止事件冒泡
+            this.showImagePreview(imageUrl, file.name);
+        });
         
         const removeButton = document.createElement('div');
         removeButton.className = 'remove-image';
@@ -198,8 +299,55 @@ const CreatePage = {
             const uploadingItem = previewContainer.querySelector('.uploading');
             if (uploadingItem) {
                 previewContainer.removeChild(uploadingItem);
-            }
+            }        }
+    },
+
+    // 显示图片预览模态框
+    showImagePreview: function(imageUrl, imageName) {
+        // 检查是否已存在预览模态框，如果存在则移除
+        const existingModal = document.getElementById('image-preview-modal');
+        if (existingModal) {
+            existingModal.remove();
         }
+        
+        // 创建模态框
+        const modal = document.createElement('div');
+        modal.id = 'image-preview-modal';
+        modal.className = 'image-preview-modal';
+        
+        modal.innerHTML = `
+            <div class="image-preview-backdrop" onclick="this.parentElement.remove()"></div>
+            <div class="image-preview-content">
+                <div class="image-preview-header">
+                    <h3 class="image-preview-title">${imageName || '图片预览'}</h3>
+                    <button class="image-preview-close" onclick="this.closest('.image-preview-modal').remove()">&times;</button>
+                </div>
+                <div class="image-preview-body">
+                    <img src="${imageUrl}" alt="${imageName || '预览图片'}" class="preview-image">
+                </div>
+                <div class="image-preview-footer">
+                    <button class="btn-secondary" onclick="this.closest('.image-preview-modal').remove()">关闭</button>
+                    <a href="${imageUrl}" target="_blank" class="btn-primary">在新窗口打开</a>
+                </div>
+            </div>
+        `;
+        
+        // 添加到页面
+        document.body.appendChild(modal);
+        
+        // 添加键盘事件监听器（ESC键关闭）
+        const handleKeyPress = (e) => {
+            if (e.key === 'Escape') {
+                modal.remove();
+                document.removeEventListener('keydown', handleKeyPress);
+            }
+        };
+        document.addEventListener('keydown', handleKeyPress);
+        
+        // 添加淡入动画
+        setTimeout(() => {
+            modal.classList.add('show');
+        }, 10);
     },
 
     // 图片上传到云存储的方法
