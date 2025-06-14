@@ -121,19 +121,60 @@ const VideoDetail = {
                     });
             });
         }
-        
-        // 绑定下载按钮事件
+          // 绑定下载按钮事件
         const downloadBtn = document.querySelector('.download-btn');
         if (downloadBtn && videoUrl) {
-            downloadBtn.addEventListener('click', () => {
-                // 创建临时下载链接并触发下载
-                const a = document.createElement('a');
-                a.href = videoUrl;
-                a.download = `${title || '视频'}.mp4`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                toast.success('正在下载视频');
+            downloadBtn.addEventListener('click', async () => {
+                try {
+                    // 禁用下载按钮，防止重复点击
+                    downloadBtn.disabled = true;
+                    downloadBtn.style.opacity = '0.6';
+                    downloadBtn.style.cursor = 'not-allowed';
+                    
+                    toast.info('正在准备下载，请稍候...');
+                    
+                    // 使用fetch获取视频文件
+                    const response = await fetch(videoUrl);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    // 获取文件blob
+                    const blob = await response.blob();
+                    
+                    // 创建blob URL
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    
+                    // 创建临时下载链接
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = `${title || '视频'}.mp4`;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    
+                    // 清理blob URL
+                    setTimeout(() => {
+                        window.URL.revokeObjectURL(blobUrl);
+                    }, 100);
+                    
+                    toast.success('视频下载已开始');
+                } catch (error) {
+                    console.error('下载视频失败:', error);
+                    if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+                        toast.error('下载失败：网络连接问题或视频文件不可访问');
+                    } else if (error.message.includes('HTTP error')) {
+                        toast.error('下载失败：服务器返回错误');
+                    } else {
+                        toast.error('下载失败，请稍后重试');
+                    }
+                } finally {
+                    // 恢复下载按钮状态
+                    downloadBtn.disabled = false;
+                    downloadBtn.style.opacity = '1';
+                    downloadBtn.style.cursor = 'pointer';
+                }
             });
         }
     }

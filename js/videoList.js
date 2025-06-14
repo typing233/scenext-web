@@ -225,9 +225,8 @@ const VideoList = {
                     `;
                     clickAction = `app.loadPage('error', { videoId: '${video.id}' })`;
                 }
-                
-                // 获取视频缩略图
-                const thumbnailUrl = video.thumbnail_url || this.getDefaultThumbnail();
+                  // 获取视频缩略图 - 优先从progress字段获取第一帧
+                const thumbnailUrl = this.getThumbnailUrl(video);
                 
                 // 格式化创建时间
                 const createdAt = new Date(video.created_at);
@@ -247,7 +246,7 @@ const VideoList = {
                             ${statusBadge}
                         </div>
                         <div class="list-info">
-                            <h3 class="list-title">${video.title || '无标题视频'} ${serialNumber}</h3>
+                            <h3 class="list-title">${video.title || '无标题视频'} </h3>
                             <div class="list-meta">
                                 ${durationStr ? `<span>${durationStr}</span>` : ''}
                                 <span>${timeStr}</span>
@@ -284,33 +283,83 @@ const VideoList = {
             this.isLoading = false;
         }
     },
-    
+      // 获取视频缩略图URL - 优先从progress字段获取第一帧
+    getThumbnailUrl: function(video) {
+        // 优先从progress字段获取第一帧图片
+        if (video.progress) {
+            try {
+                // 解析progress字段（可能是字符串格式的JSON）
+                let progressData = video.progress;
+                if (typeof progressData === 'string') {
+                    progressData = JSON.parse(progressData);
+                }
+                
+                // 确保progress是数组且有数据
+                if (Array.isArray(progressData) && progressData.length > 0) {
+                    // 查找第一帧的图片
+                    const firstFrame = progressData.find(frame => frame.id === 'frame1' || frame.id === 'frame_1');
+                    if (firstFrame && firstFrame.image) {
+                        return firstFrame.image;
+                    }
+                    
+                    // 如果没有找到frame1，使用第一个有图片的帧
+                    const firstFrameWithImage = progressData.find(frame => frame.image);
+                    if (firstFrameWithImage && firstFrameWithImage.image) {
+                        return firstFrameWithImage.image;
+                    }
+                }
+            } catch (error) {
+                console.warn('解析progress字段失败:', error);
+            }
+        }
+        
+        // 如果progress字段没有可用的图片，使用thumbnail_url
+        if (video.thumbnail_url) {
+            return video.thumbnail_url;
+        }
+        
+        // 最后使用默认缩略图
+        return this.getDefaultThumbnail();
+    },
+
     // 获取默认缩略图URL
     getDefaultThumbnail: function() {
         // 返回一个默认的占位图片URL
         return 'https://mp-8da1d608-31c6-4876-a8a5-6fb31a61e938.cdn.bspapp.com/static/Video.jpg';
     },
-    
-    // 格式化时间显示
+      // 格式化时间显示
     formatTime: function(date) {
         const now = new Date();
-        const diff = now - date; // 毫秒差
         
-        // 如果是今天
-        if (diff < 24 * 60 * 60 * 1000) {
-            const hours = date.getHours().toString().padStart(2, '0');
-            const minutes = date.getMinutes().toString().padStart(2, '0');
+        // 获取今天的开始时间（0点0分0秒）
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        // 获取昨天的开始时间
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        // 获取前天的开始时间
+        const dayBeforeYesterday = new Date(yesterday);
+        dayBeforeYesterday.setDate(dayBeforeYesterday.getDate() - 1);
+        
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        
+        // 如果是今天（从今天0点开始）
+        if (date >= today) {
             return `今天 ${hours}:${minutes}`;
         }
         
-        // 如果是昨天
-        if (diff < 48 * 60 * 60 * 1000) {
-            const hours = date.getHours().toString().padStart(2, '0');
-            const minutes = date.getMinutes().toString().padStart(2, '0');
+        // 如果是昨天（从昨天0点到今天0点）
+        if (date >= yesterday) {
             return `昨天 ${hours}:${minutes}`;
         }
         
+        // 如果是前天（从前天0点到昨天0点）
+        if (date >= dayBeforeYesterday) {
+            return `前天 ${hours}:${minutes}`;
+        }
+        
         // 如果是过去7天内
+        const diff = now - date;
         if (diff < 7 * 24 * 60 * 60 * 1000) {
             const days = Math.floor(diff / (24 * 60 * 60 * 1000));
             return `${days}天前`;
