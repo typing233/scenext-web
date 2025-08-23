@@ -31,108 +31,10 @@ const Auth = {
         return timer;
     },
     
-    // 初始化 Turnstile 验证码
-    initTurnstile: function(containerId) {
-        // 初始化 Turnstile 脚本
-        if (!window.turnstile && !document.getElementById('turnstile-script')) {
-            return new Promise((resolve) => {
-                // 显示验证码容器
-                const container = document.getElementById(containerId);
-                if (container) {
-                    container.classList.add('active');
-                }
-                
-                const script = document.createElement('script');
-                script.id = 'turnstile-script';
-                script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback";
-                script.async = true;
-                script.defer = true;
-                
-                // 定义全局回调函数
-                window.onloadTurnstileCallback = () => {
-                    // 脚本加载完成后，渲染验证码
-                    this.renderTurnstile(containerId, resolve);
-                };
-                
-                document.head.appendChild(script);
-            });
-        } else if (window.turnstile) {
-            // 如果脚本已加载，直接渲染验证码
-            return new Promise((resolve) => {
-                // 显示验证码容器
-                const container = document.getElementById(containerId);
-                if (container) {
-                    container.classList.add('active');
-                }
-                
-                this.renderTurnstile(containerId, resolve);
-            });
-        } else {
-            // 脚本正在加载中，等待加载完成
-            return new Promise((resolve) => {
-                // 显示验证码容器
-                const container = document.getElementById(containerId);
-                if (container) {
-                    container.classList.add('active');
-                }
-                
-                const checkInterval = setInterval(() => {
-                    if (window.turnstile) {
-                        clearInterval(checkInterval);
-                        this.renderTurnstile(containerId, resolve);
-                    }
-                }, 100);
-            });
-        }
-    },
-    
-    // 渲染 Turnstile 验证码
-    renderTurnstile: function(containerId, callback) {
-        const container = document.getElementById(containerId);
-        if (!container) {
-            return callback(null);
-        }
-        
-        // 清除容器内容
-        container.innerHTML = '';
-        
-        // 设置 Turnstile 验证码的站点密钥
-        const siteKey = "0x4AAAAAABZi9LY5S_kYBAl3";
-        
-        try {
-            window.turnstile.render(`#${containerId}`, {
-                sitekey: siteKey,
-                callback: function(token) {
-                    callback(token);
-                },
-                'expired-callback': function() {
-                    // 验证码过期
-                    toast.warning('验证码已过期，请重新验证');
-                    callback(null);
-                },
-                'error-callback': function() {
-                    // 验证码加载失败
-                    toast.error('验证码加载失败，请刷新页面重试');
-                    callback(null);
-                }
-            });
-        } catch (error) {
-            console.error('Turnstile 初始化失败:', error);
-            callback(null);
-        }
-    },
+
     
     // 初始化认证页面
     initAuthPage: function() {
-        // 创建验证码容器
-        const codeInputGroup = document.getElementById('verification-code-input-group');
-        if (codeInputGroup && !document.getElementById('captcha-container')) {
-            const captchaContainer = document.createElement('div');
-            captchaContainer.id = 'captcha-container';
-            captchaContainer.className = 'captcha-container';
-            codeInputGroup.insertAdjacentElement('afterend', captchaContainer);
-        }
-        
         const phoneInput = document.getElementById('phone-input');
         const sendCodeBtn = document.getElementById('send-code-btn');
         const authForm = document.getElementById('auth-form');
@@ -158,36 +60,16 @@ const Auth = {
                 // 添加国际区号前缀
                 contactValue = '+86' + contactValue;
                 
-                // 初始化并显示验证码
+                // 发送验证码
                 sendCodeBtn.disabled = true;
-                sendCodeBtn.textContent = '验证中...';
+                sendCodeBtn.textContent = '发送中...';
                 
                 try {
-                    // 初始化验证码
-                    const captchaToken = await this.initTurnstile('captcha-container');
-                    
-                    if (!captchaToken) {
-                        throw new Error('验证失败，请重试');
-                    }
-                    
-                    // 发送验证码逻辑
-                    sendCodeBtn.textContent = '发送中...';
-                    
                     const { error } = await supabase.auth.signInWithOtp({
-                        phone: contactValue,
-                        options: {
-                            captchaToken: captchaToken
-                        }
+                        phone: contactValue
                     });
                
                     if (error) throw error;
-                    
-                    // 隐藏验证码
-                    const captchaContainer = document.getElementById('captcha-container');
-                    if (captchaContainer) {
-                        captchaContainer.classList.remove('active');
-                        captchaContainer.innerHTML = '';
-                    }
                     
                     this.startCountdown(sendCodeBtn, 60);
                     toast.success('验证码已发送至手机');
@@ -196,13 +78,6 @@ const Auth = {
                     toast.error('发送验证码失败: ' + (error.message || '未知错误'));
                     sendCodeBtn.disabled = false;
                     sendCodeBtn.textContent = '获取验证码';
-                    
-                    // 重置验证码
-                    const captchaContainer = document.getElementById('captcha-container');
-                    if (captchaContainer) {
-                        captchaContainer.classList.remove('active');
-                        captchaContainer.innerHTML = '';
-                    }
                 }
             });
         }

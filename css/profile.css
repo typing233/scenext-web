@@ -429,38 +429,6 @@
     cursor: not-allowed;
 }
 
-/* 验证码容器样式 */
-.captcha-container {
-    margin-bottom: 24px;
-    display: flex;
-    justify-content: center;
-    min-height: 0;
-    height: 0;
-    overflow: hidden;
-    margin-top: 10px;
-    transition: all 0.3s ease;
-}
-
-.captcha-container.active {
-    min-height: 65px;
-    height: auto;
-    overflow: visible;
-}
-
-/* Turnstile iframe 样式调整 */
-.captcha-container iframe {
-    border: none;
-    overflow: hidden;
-}
-
-/* 验证码在移动设备上的样式 */
-@media (max-width: 480px) {
-    .captcha-container.active {
-        transform: scale(0.9);
-        transform-origin: left top;
-    }
-}
-
 /* API KEY管理按钮样式 */
 .api-key-btn {
     background: linear-gradient(45deg, var(--primary), var(--secondary));

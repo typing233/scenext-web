@@ -142,7 +142,6 @@ const ProfileManager = {
                             <button type="button" class="verification-code-btn" id="phone-send-code-btn">获取验证码</button>
                         </div>
                     </div>
-                    <div id="profile-captcha-container" class="captcha-container"></div>
                 </div>
                 <div class="modal-footer">
                     <button class="cancel-btn">取消</button>
@@ -242,37 +241,17 @@ const ProfileManager = {
                     return;
                 }
                 
-                // 发送验证码前先进行人机验证
+                // 发送验证码
                 sendCodeBtn.disabled = true;
-                sendCodeBtn.textContent = '验证中...';
+                sendCodeBtn.textContent = '发送中...';
                 
                 try {
-                    // 初始化验证码组件
-                    const captchaToken = await Auth.initTurnstile('profile-captcha-container');
-                    
-                    if (!captchaToken) {
-                        throw new Error('验证失败，请重试');
-                    }
-                    
-                    // 发送验证码
-                    sendCodeBtn.textContent = '发送中...';
-                    
                     const contactValue = '+86' + phoneNumber;
                     const { error } = await supabase.auth.signInWithOtp({
-                        phone: contactValue,
-                        options: {
-                            captchaToken: captchaToken
-                        }
+                        phone: contactValue
                     });
                 
                     if (error) throw error;
-                    
-                    // 隐藏验证码
-                    const captchaContainer = document.getElementById('profile-captcha-container');
-                    if (captchaContainer) {
-                        captchaContainer.classList.remove('active');
-                        captchaContainer.innerHTML = '';
-                    }
                     
                     Auth.startCountdown(sendCodeBtn, 60);
                     toast.success('验证码已发送至手机');
@@ -281,13 +260,6 @@ const ProfileManager = {
                     toast.error('发送验证码失败: ' + (error.message || '未知错误'));
                     sendCodeBtn.disabled = false;
                     sendCodeBtn.textContent = '获取验证码';
-                    
-                    // 重置验证码
-                    const captchaContainer = document.getElementById('profile-captcha-container');
-                    if (captchaContainer) {
-                        captchaContainer.classList.remove('active');
-                        captchaContainer.innerHTML = '';
-                    }
                 }
             });
         }
