@@ -138,7 +138,7 @@ const Auth = {
                     const { data, error } = await this.login(credentials);
                     
                     if (error) {
-                        toast.error('登录失败: ' + error.message);
+                        toast.error('登录失败: ' + '验证码错误或过期');
                         authSubmitBtn.disabled = false;
                         authSubmitBtn.textContent = originalButtonText;
                         return;
