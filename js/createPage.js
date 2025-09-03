@@ -490,7 +490,7 @@ const CreatePage = {
             answerImages: this.answerImages.map(img => img.url),
             quality: videoQuality
         };
-       
+        let taskId = null
         try {
             // 上传到supabase，并获取返回的task_id和user_id
             const { data, error } = await supabase
@@ -505,7 +505,7 @@ const CreatePage = {
             if (error) throw error;
             
             // 获取任务ID
-            const taskId = data[0].id;
+            taskId = data[0].id;
             requestData.task_id = taskId
             requestData.token = JSON.parse(localStorage.getItem('sb-crcncxcxroddtkcfanky-auth-token')).access_token || ''
 
@@ -545,6 +545,12 @@ const CreatePage = {
                 }
             }, 1000);
         } catch (error) {
+            // 这里应该删除刚刚添加到数据库tasks表的那一条记录
+            const response = await supabase
+                .from('tasks')
+                .delete()
+                .eq('id', taskId)
+
             console.error('生成视频失败:', error);
             toast.error('视频生成请求失败，请稍后重试');
             createBtn.disabled = false;

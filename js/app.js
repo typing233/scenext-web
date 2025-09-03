@@ -84,6 +84,9 @@ const app = {
                 // 页面加载后的初始化逻辑
                 this.initPageSpecific(pageName, params);
                 
+                // 重新绑定公告点击事件
+                this.bindAnnouncementEvents();
+                
                 // 添加淡入动画
                 contentContainer.classList.add('fade-in');
             })
@@ -129,6 +132,26 @@ const app = {
             case 'error':
                 if (window.ErrorDetail) ErrorDetail.init(params.videoId);
                 break;
+        }
+    },
+    
+    // 绑定公告点击事件
+    bindAnnouncementEvents: function() {
+        const announcementBanner = document.getElementById('announcement-banner');
+        if (announcementBanner) {
+            // 移除之前的事件监听器（如果有的话）
+            announcementBanner.replaceWith(announcementBanner.cloneNode(true));
+            const newAnnouncementBanner = document.getElementById('announcement-banner');
+            
+            newAnnouncementBanner.addEventListener('click', () => {
+                const link = newAnnouncementBanner.getAttribute('data-link');
+                if (link) {
+                    console.log('正在打开公告链接:', link);
+                    window.open(link, '_blank', 'noopener,noreferrer');
+                } else {
+                    console.warn('公告被点击，但未设置跳转链接');
+                }
+            });
         }
     },
     

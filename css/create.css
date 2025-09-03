@@ -539,3 +539,199 @@
         justify-content: center;
     }
 }
+
+/* 顶部公告横幅样式 */
+.announcement-banner {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background: linear-gradient(135deg, rgba(45, 70, 185, 0.15), rgba(0, 245, 255, 0.15));
+    border-bottom: 1px solid rgba(45, 70, 185, 0.2);
+    padding: 12px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.announcement-banner:hover {
+    background: linear-gradient(135deg, rgba(45, 70, 185, 0.2), rgba(0, 245, 255, 0.2));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(45, 70, 185, 0.15);
+}
+
+.announcement-banner .announcement-icon {
+    font-size: 1.2rem;
+    margin-right: 12px;
+    animation: pulse 2s infinite;
+}
+
+.announcement-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.announcement-highlight {
+    font-weight: 600;
+    color: var(--primary);
+    font-size: 0.95rem;
+}
+
+.announcement-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* 简洁客服悬浮按钮样式 */
+.customer-service-float {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+}
+
+.cs-float-btn {
+    width: 48px;
+    height: 48px;
+    background: var(--primary);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 12px rgba(45, 70, 185, 0.3);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.cs-float-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(45, 70, 185, 0.4);
+    background: var(--primary-light);
+}
+
+.cs-float-btn:active {
+    transform: translateY(0);
+}
+
+.cs-bubble {
+    position: absolute;
+    bottom: 60px;
+    right: 0;
+    width: 240px;
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(0.9);
+    transition: all 0.3s ease;
+    border: 1px solid var(--border-color);
+}
+
+.cs-bubble.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.cs-bubble-content {
+    padding: 16px;
+}
+
+.cs-qr-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.cs-qr-mini {
+    width: 80px;
+    height: 80px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+}
+
+.cs-qr-text {
+    text-align: center;
+}
+
+.cs-qr-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+}
+
+.cs-qr-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.cs-bubble-arrow {
+    position: absolute;
+    bottom: -6px;
+    right: 20px;
+    width: 12px;
+    height: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+}
+
+/* 响应式适配 */
+@media (max-width: 768px) {
+    .announcement-banner {
+        padding: 10px 16px;
+    }
+    
+    .announcement-text {
+        gap: 1px;
+    }
+    
+    .announcement-highlight {
+        font-size: 0.9rem;
+    }
+    
+    .announcement-desc {
+        font-size: 0.8rem;
+    }
+    
+    .customer-service-float {
+        bottom: 20px;
+        right: 20px;
+    }
+    
+    .cs-float-btn {
+        width: 44px;
+        height: 44px;
+    }
+    
+    .cs-bubble {
+        width: 220px;
+        bottom: 56px;
+    }
+    
+    .cs-bubble-content {
+        padding: 12px;
+    }
+    
+    .cs-qr-mini {
+        width: 70px;
+        height: 70px;
+    }
+}

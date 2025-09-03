@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>帧合智创 | 智能视频生成平台</title>
+    <title>帧合智创 | 教学视频生成平台</title>
     <!-- Favicon设置 -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
@@ -111,6 +111,28 @@
         <!-- 内容将通过JavaScript动态加载 -->
         <div id="content-container"></div>
     </div>
+
+    <!-- 简洁客服悬浮按钮 -->
+    <div class="customer-service-float">
+        <div class="cs-bubble" id="cs-bubble">
+            <div class="cs-bubble-content">
+                <div class="cs-qr-section">
+                    <img src="images/wechat-qr-code.jpg" alt="企业微信客服二维码" class="cs-qr-mini">
+                    <div class="cs-qr-text">
+                        <div class="cs-qr-title">扫码咨询</div>
+                        <div class="cs-qr-subtitle">工作时间 9:00-18:00</div>
+                    </div>
+                </div>
+            </div>
+            <div class="cs-bubble-arrow"></div>
+        </div>
+        
+        <button class="cs-float-btn" id="cs-float-btn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+            </svg>
+        </button>
+    </div>
     
     <!-- 基础库 -->
     <script src="js/supabase.js"></script>
@@ -135,6 +157,7 @@
     <script src="js/rechargeManager.js"></script>
     <script src="js/scoresManager.js"></script>
     <script src="js/errorDetail.js"></script>
+    <script src="js/customerService.js"></script>
 
     
     <!-- 应用入口 -->
