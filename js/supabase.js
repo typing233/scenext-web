@@ -5,3 +5,4 @@ const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
 // 暴露给全局使用
 window.supabaseClient = supabaseClient;
+
