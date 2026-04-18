@@ -1,5 +1,6 @@
 # 帧合智创 (Scenext) 网站机器人指令文件
 # 此文件指导搜索引擎爬虫如何索引本网站
+# 最后更新: 2026-04-18
 
 # 适用于所有爬虫
 User-agent: *
@@ -10,8 +11,10 @@ Allow: /index.html
 Allow: /display/
 Allow: /terms-of-use.html
 Allow: /privacy-policy.html
+Allow: /images/
+Allow: /site.webmanifest
 
-# 禁止访问的目录（敏感操作页面）
+# 禁止访问的目录（敏感操作页面、动态内容、资源文件）
 Disallow: /pages/
 Disallow: /policies/
 Disallow: /js/
@@ -19,6 +22,18 @@ Disallow: /css/
 Disallow: /audio/
 Disallow: /captcha-test.html
 Disallow: /404.html
+Disallow: /*.git/
+Disallow: /*.trae/
+Disallow: /*.md$
+
+# 爬虫延迟设置（可选，防止服务器过载）
+Crawl-delay: 2
+
+# 网站主机地址（部分搜索引擎如 Yandex 使用）
+Host: scenext.lynkframe.com
 
 # 网站地图位置
 Sitemap: https://scenext.lynkframe.com/sitemap.xml
+
+# 主要搜索引擎爬虫
+# Googlebot, Bingbot, Baiduspider, YandexBot, DuckDuckBot
