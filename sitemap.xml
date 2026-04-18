@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+    
+    <!-- 帧合智创 (Scenext) 网站地图 -->
+    <!-- 最后更新: 2026-04-18 -->
+    
+    <!-- 主页面 (规范URL，不重复列出 index.html) -->
+    <url>
+        <loc>https://scenext.lynkframe.com/</loc>
+        <lastmod>2026-04-18</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+    </url>
+    
+    <!-- 用例展示页面 -->
+    <url>
+        <loc>https://scenext.lynkframe.com/display/</loc>
+        <lastmod>2026-04-18</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    
+    <!-- 服务条款页面 -->
+    <url>
+        <loc>https://scenext.lynkframe.com/terms-of-use.html</loc>
+        <lastmod>2026-04-18</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    
+    <!-- 隐私政策页面 -->
+    <url>
+        <loc>https://scenext.lynkframe.com/privacy-policy.html</loc>
+        <lastmod>2026-04-18</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+    </url>
+</urlset>
