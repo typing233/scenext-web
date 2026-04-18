@@ -1,0 +1,24 @@
+# 帧合智创 (Scenext) 网站机器人指令文件
+# 此文件指导搜索引擎爬虫如何索引本网站
+
+# 适用于所有爬虫
+User-agent: *
+
+# 允许访问的目录和页面
+Allow: /
+Allow: /index.html
+Allow: /display/
+Allow: /terms-of-use.html
+Allow: /privacy-policy.html
+
+# 禁止访问的目录（敏感操作页面）
+Disallow: /pages/
+Disallow: /policies/
+Disallow: /js/
+Disallow: /css/
+Disallow: /audio/
+Disallow: /captcha-test.html
+Disallow: /404.html
+
+# 网站地图位置
+Sitemap: https://scenext.lynkframe.com/sitemap.xml
